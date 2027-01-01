@@ -103,9 +103,11 @@ function setStep(step) {
   $$('.jump button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
 }
 const reply = (i, text) => { steps[i].querySelector('.reply').textContent = text; };
+let ready = false;
 function showAd() {
   const worn = chosen('ad')[0] === 'worn';
   how.classList.toggle('worn', worn);
+  if (ready) wake();
   $('.hook').textContent = worn ? "Heavy cotton that keeps its shape. 450 EGP." : 'New T-shirt. Order now!';
   reply(0, worn ? "I'd start here. You see the fit and the price before you click." : 'It looks like a hundred other ads. I would test it, but with little money.');
 }
@@ -125,7 +127,7 @@ function showPage() {
 let two = false;
 function showCart() {
   how.classList.toggle('won', two);
-  $('.items').textContent = two ? '2 T-shirts\n900 EGP' : '1 T-shirt\n450 EGP';
+  $('.items').textContent = two ? '2 T-shirts, 900 EGP' : '1 T-shirt, 450 EGP';
   $('.s2 progress').value = two ? 900 : 450;
   $('.gift-line').textContent = two ? 'You earned a gift!' : '450 EGP more for a gift';
   $('#add').textContent = two ? 'Take it out' : 'Add another T-shirt';
@@ -134,14 +136,87 @@ function showCart() {
 how.addEventListener('change', e => { if (e.target.name === 'ad') showAd(); if (e.target.name === 'fix') showPage(); });
 $('#add').onclick = () => { two = !two; showCart(); };
 showAd(); showPage(); showCart();
-$$('.jump button').forEach((b, i) => b.onclick = () => setStep(i));
-$$('.onward').forEach((b, i) => b.onclick = () => {
-  setStep(i + 1);
+/* The scroll moves this scene: the photo shrinks from the ad to the page to the cart, always in the middle of the phone.
+   `goal` is where the scroll is, from 0 to 3, and `at` follows it softly. Where the screen is too short, or motion is
+   reduced, nothing is held in place and the buttons move it instead. */
+const stick = $('.stick'), card = $('.steps'), pic = $('.pic'), photo = $('.pic img'), tee = $('.tee'), phone = $('.phone'), narrow = matchMedia('(max-width:860px)');
+const COLORS = [[255, 189, 208], [169, 204, 255], [165, 223, 183], [255, 212, 71]], TILT = [[0], [-2.5], [2.5], [0]];
+// top, height, width and corner of the photo in each step, in em of the phone
+const PLACES = {wide: [[5, 20, 19.4, 0], [0, 18, 19.4, 0], [1.7, 7, 7, 1.2], [-9, 7, 7, 1.2]], narrow: [[4.2, 13.4, 19.4, 0], [0, 9.4, 19.4, 0], [1.5, 6.2, 6.2, 1], [-8, 6.2, 6.2, 1]]};
+let pinned = false, goal = 0, at = 0, rise = 0, before = 0, moving = false, toRead = false;
+const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+const between = (list, p) => {
+  const i = clamp(Math.floor(p), 0, 2), t = clamp((p - i - .12) / .76, 0, 1), f = t * t * (3 - 2 * t);
+  return list[i].map((n, k) => n + (list[i + 1][k] - n) * f);
+};
+const reach = () => how.offsetHeight - stick.offsetHeight;
+function draw() {
+  const [top, height, width, corner] = between(PLACES[narrow.matches ? 'narrow' : 'wide'], at), up = Math.max(rise, clamp(at / .6, 0, 1));
+  Object.assign(pic.style, {top: top + 'em', height: height + 'em', width: width + 'em', left: (19.4 - width) / 2 + 'em', borderRadius: corner + 'em'});
+  photo.style.transform = `translate(-50%,${105 * (1 - up)}%)`;
+  tee.style.transform = `translateY(${-130 * up}%)`;
+  pic.classList.toggle('warm', up > .4);
+  $('.feed').style.opacity = clamp(1 - at / .35, 0, 1);
+  how.style.backgroundColor = `rgb(${between(COLORS, at).map(Math.round)})`;
+  phone.style.rotate = between(TILT, at)[0].toFixed(2) + 'deg';
+  how.style.setProperty('--p', (at / 3).toFixed(4));
+  const step = Math.round(at);
+  if (String(step) !== how.dataset.step) {
+    setStep(step);
+    fitCard();
+    if (toRead) steps[step].querySelector('h2,h3').focus({preventScroll: true});
+  }
+}
+function wake() {
+  if (calm) { at = goal; rise = +how.classList.contains('worn'); return draw(); }
+  if (moving) return;
+  moving = true;
+  before = performance.now();
+  requestAnimationFrame(tick);
+}
+function tick(now) {
+  const dt = clamp((now - before) / 1000, 0, .05), worn = +how.classList.contains('worn');
+  before = now;
+  at += (goal - at) * (1 - Math.exp(-dt * 13));
+  rise += (worn - rise) * (1 - Math.exp(-dt * 9));
+  moving = Math.abs(goal - at) > .001 || Math.abs(worn - rise) > .002;
+  if (!moving) { at = goal; rise = worn; }
+  draw();
+  if (moving) requestAnimationFrame(tick);
+}
+function scrub() {
+  if (!pinned) return;
+  goal = clamp(-how.getBoundingClientRect().top / reach() * 3, 0, 3);
+  if (goal !== at) wake();
+}
+// On a phone the white card is only as tall as the step in it, so the phone above stays in view.
+function fitCard() {
+  const box = getComputedStyle(card);
+  card.style.height = pinned && narrow.matches ? steps[+how.dataset.step].offsetTop + steps[+how.dataset.step].offsetHeight + parseFloat(box.paddingBottom) + 'px' : '';
+}
+function layout() {
+  how.classList.add('pin');
+  pinned = !calm && stick.offsetHeight >= (narrow.matches ? 600 : 640);
+  how.classList.toggle('pin', pinned);
+  fitCard();
+  scrub();
+  draw();
+}
+function goTo(step) {
+  if (pinned) return scrollTo({top: scrollY + how.getBoundingClientRect().top + reach() * step / 3, behavior: smooth});
+  goal = step;
+  wake();
   const {top} = how.getBoundingClientRect();
-  if (top < 0 || top > innerHeight * .4) how.scrollIntoView({behavior: smooth}); // keep the phone in view, it is what changes
-  steps[i + 1].querySelector('h3').focus({preventScroll: true});
-});
+  if (top < 0 || top > innerHeight * .4) how.scrollIntoView({behavior: smooth});
+}
+$$('.jump button').forEach((b, i) => b.onclick = () => { toRead = false; goTo(i); });
+$$('.onward').forEach((b, i) => b.onclick = () => { toRead = true; goTo(i + 1); });
 setStep(0);
+steps.forEach(step => new ResizeObserver(fitCard).observe(step));
+addEventListener('scroll', scrub, {passive: true});
+// The height changes by itself when a phone hides its address bar. Only a new width is a new layout.
+let lastWidth = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastWidth || !narrow.matches) { lastWidth = innerWidth; layout(); } });
 
 // What an order may cost in ads. Delivery is paid on every order, sales only on delivered ones.
 const limit = $('#limit');
@@ -155,12 +230,14 @@ function showLimit() {
   const lost = Math.round((1 - v.done / 100) * (v.price - v.cost)), pay = Math.floor(v.done / 100 * (v.price - v.cost) - v.ship), fine = pay >= 1;
   const row = (name, value, cls = '') => { const p = el('p', '', {className: cls}); p.append(el('span', name), el('b', value)); return p; };
   $('.bill').replaceChildren(el('strong', 'One order'), row('Customer pays', num(v.price)), row('Product', '−' + num(v.cost)), row('Delivery', '−' + num(v.ship)), ...(v.price > v.cost ? [row('Orders that come back', '−' + num(lost))] : []), row('Left for ads', fine ? egp(pay) : 'Nothing', 'sum'));
-  $('#most').textContent = fine ? `Pay more than ${egp(pay)} in ads for an order, and you lose money. Rent and salaries are not counted.` : 'This order leaves nothing for ads. Change the price, the cost or the delivery rate first.';
+  $('#most').textContent = fine ? `Above ${egp(pay)} in ads for an order, you lose money. Rent and salaries are not counted.` : 'This order leaves nothing for ads. Change the price, the cost or the delivery rate first.';
   limitLine = fine ? `I can pay up to ${egp(pay)} in ads for one order.` : '';
 }
 limit.oninput = showLimit;
 limit.onsubmit = e => e.preventDefault();
 showLimit();
+ready = true;
+layout();
 
 /* ---- The first 30 days, for what they need and where they are ---- */
 const choose = $('#choose');

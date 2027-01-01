@@ -122,29 +122,20 @@ td button{font-weight:700;text-decoration:underline;text-underline-offset:4px;mi
 .built h3{font-size:clamp(1.9rem,3.4vw,3.2rem);margin-bottom:1rem}
 .built p{font-size:1.2rem;max-width:36ch}
 
-.how{transition:background-color .7s;background:var(--rose)}
-.how[data-step="1"]{background:var(--sky)}.how[data-step="2"]{background:var(--grass)}.how[data-step="3"]{background:var(--sun)}
+.how{background:var(--rose)}
+.pin{height:310svh;scroll-margin-top:-4.5rem}
 .how .stick{min-height:min(100svh,56rem);display:grid;grid-template-columns:1fr 1.1fr;align-items:center;padding:4.5rem var(--pad) 1rem;gap:2rem;overflow:clip}
 .phone{--u:min(1rem,2.05svh);font-size:var(--u);justify-self:center;width:21em;height:40em;background:var(--ink);border-radius:3.4em;padding:.8em;box-shadow:0 2.5em 5em #0b1c1638;line-height:1.3}
-.how[data-step="1"] .phone{rotate:-2deg}.how[data-step="2"] .phone{rotate:2deg}.phone{transition:rotate 1s var(--spring)}
-.screen{position:relative;height:100%;border-radius:2.7em;background:#fff;overflow:clip}
-.feed{position:absolute;inset:1.4em 1.3em auto;display:flex;align-items:center;gap:.7em;height:2.4em;font-size:1.05em;transition:opacity .3s}
+.pin .stick{position:sticky;top:0;height:100svh;min-height:0}
+.screen{position:relative;height:100%;border-radius:2.7em;background:#fff;overflow:clip;contain:strict}
+.feed{position:absolute;inset:1.4em 1.3em auto;display:flex;align-items:center;gap:.7em;height:2.4em;font-size:1.05em}
 .feed i{width:2.2em;height:2.2em;border-radius:50%;background:var(--go)}
-.pic{position:absolute;left:0;top:5em;width:100%;height:20em;background:#e6ebe8;overflow:clip;transition:background-color .3s}
-/* Every step shows the photo already in its place. It fades in and never slides across. */
-[data-step="0"] .pic{animation:in0 .35s}[data-step="1"] .pic{animation:in1 .35s}[data-step="2"] .pic{animation:in2 .35s}
-@keyframes in0{from{opacity:0}}@keyframes in1{from{opacity:0}}@keyframes in2{from{opacity:0}}
-.how:not([data-step="0"]) .pic :is(img,.tee){transition:none}
-.worn .pic,.how:not([data-step="0"]) .pic{background:var(--go)}
-.pic img{position:absolute;bottom:0;left:50%;height:96%;max-width:none;width:auto;transform:translate(-50%,105%);transition:transform .9s var(--spring)}
-.pic .tee{position:absolute;inset:12%;width:76%;height:76%;fill:var(--ink);stroke:none;transition:transform .7s var(--spring)}
-.worn .pic img,.how:not([data-step="0"]) .pic img{transform:translate(-50%)}
-.worn .tee,.how:not([data-step="0"]) .tee{transform:translateY(-130%)}
-[data-step="1"] .pic{top:0;height:18em}[data-step="1"] .feed,[data-step="2"] .feed,[data-step="3"] .feed{opacity:0}
-[data-step="2"] .pic{top:1.6em;left:1.4em;width:6.4em;height:6.4em;border-radius:1em}
-[data-step="3"] .pic{display:none}
-.s{position:absolute;inset:0 1.4em;opacity:0;translate:0 2em;transition:opacity .25s,translate .7s var(--spring);display:flex;flex-direction:column;align-items:stretch;gap:.7em}
-[data-step="0"] .s0,[data-step="1"] .s1,[data-step="2"] .s2,[data-step="3"] .s3{opacity:1;translate:0 0;transition-delay:.15s}
+/* app.js places the photo, see "The scroll moves this scene" */
+.pic{position:absolute;background:#e6ebe8;overflow:clip;transition:background-color .3s}.pic.warm{background:var(--go)}
+.pic img{position:absolute;bottom:0;left:50%;height:96%;max-width:none;width:auto;transform:translate(-50%,105%)}
+.pic .tee{position:absolute;inset:12%;width:76%;height:76%;fill:var(--ink);stroke:none}
+.s{position:absolute;inset:0 1.4em;opacity:0;translate:0 2em;transition:opacity .1s,translate 0s .1s;display:flex;flex-direction:column;align-items:stretch;gap:.7em}
+[data-step="0"] .s0,[data-step="1"] .s1,[data-step="2"] .s2,[data-step="3"] .s3{opacity:1;translate:0 0;transition:opacity .25s .1s,translate .7s .1s var(--spring)}
 .s b{font-size:1.4em;letter-spacing:-.03em;line-height:1.15}
 .s u{text-decoration:none;text-align:center;background:var(--ink);color:#fff;font-weight:700;border-radius:9em;padding:.8em}
 .s0{padding-top:26em}.s1{padding-top:19.2em}
@@ -152,7 +143,7 @@ td button{font-weight:700;text-decoration:underline;text-underline-offset:4px;mi
 .when,.sizes{display:flex;gap:.5em;max-height:0;opacity:0;overflow:clip;margin-top:-.7em;transition:max-height .5s var(--soft),opacity .3s,margin .5s}
 .when-on .when,.sizes-on .sizes{max-height:3.2em;opacity:1;margin-top:0}
 .sizes i{font-style:normal;display:grid;place-items:center;width:2.9em;height:2.9em;border-radius:.7em;border:1.5px solid #0b1c1666}.sizes i:nth-child(2){background:var(--ink);color:#fff}
-.s2{padding-top:9.6em}.s2 .items{position:absolute;left:5.6em;top:2em;font-size:1.4em;white-space:pre-line;line-height:1.3}.s2 progress{height:.8em}
+.s2{padding-top:9.6em}.s2 .items,.gift-line{text-align:center}.s2 progress{height:.8em}
 .gift{align-self:center;margin-top:3em}
 .gift svg{width:9em;height:9em;fill:var(--leaf);stroke:none;overflow:visible}.gift .bow{fill:var(--go)}
 .lid{transition:transform .9s var(--spring);transform-origin:90% 30%}.lid path+path{stroke:var(--go);stroke-width:4;fill:none}
@@ -163,12 +154,12 @@ td button{font-weight:700;text-decoration:underline;text-underline-offset:4px;mi
 .bill p b{font-size:1em;letter-spacing:0;font-variant-numeric:tabular-nums}
 .bill .sum{margin-top:.5em;background:var(--go);margin-inline:-.6em;padding:.9em .6em;border:0;border-radius:.6em;font-weight:700}
 .steps{display:grid;min-width:0;align-content:center;gap:1.8rem}
-.jump{display:flex;gap:.4rem;grid-row:1}
+.jump{display:flex;gap:.4rem;grid-row:1;justify-self:start;padding-bottom:.7rem;background:linear-gradient(var(--ink) 0 0) 0 100%/calc(4% + var(--p,0)*96%) 4px no-repeat,linear-gradient(#0b1c1626 0 0) 0 100%/100% 4px no-repeat}
 .jump button{min-height:44px;padding:0 1.1rem;border-radius:99px;font-weight:700;transition:background-color .2s,scale .5s var(--spring)}
 .jump button:hover{background:#0b1c1618}.jump button:active{scale:.93}
 .jump [aria-pressed=true]{background:var(--ink)!important;color:#fff}
-.step{grid-area:2/1;align-self:start;opacity:0;visibility:hidden;translate:0 4rem;transition:opacity .25s,translate .8s var(--spring),visibility 0s .25s;display:grid;gap:1.1rem;justify-items:start;max-width:36rem}
-.step.on{opacity:1;visibility:visible;translate:0 0;transition-delay:.12s,.12s,0s}
+.step{grid-area:2/1;align-self:start;opacity:0;visibility:hidden;translate:0 2.5rem;transition:opacity .08s,translate 0s .1s,visibility 0s .1s;display:grid;gap:1.1rem;justify-items:start;max-width:36rem}
+.step.on{opacity:1;visibility:visible;translate:0 0;transition:opacity .25s .08s,translate .7s .08s var(--spring)}
 .step h2,.step h3{font-size:clamp(2.2rem,4.9vw,4.8rem);letter-spacing:-.055em;line-height:.96}
 .step p{font-size:1.2rem}
 .step .reply{font-weight:700;min-height:1.5em}
@@ -296,14 +287,16 @@ legend,#pages section>label>span{font-weight:700;padding:0;margin-bottom:.5rem;d
   .step:last-child{gap:.5rem}
   #case table{font-size:.86rem}#case>div{padding-inline:1rem}#case tbody th{white-space:normal}#case :is(th,td){padding-right:.35rem}#case :is(th,td):last-child{padding-right:0}
   .phone{--u:14px}
+  .pin .stick{display:block;padding-top:5.4rem}.pin .phone{margin:0 auto}
+  .pin .steps{position:absolute;inset:auto 0 0;transition:height .45s var(--soft);padding-bottom:1rem}
   .steps{z-index:1;background:#fff;align-self:stretch;align-content:start;gap:1rem;padding:1.3rem var(--pad);border-radius:1.6rem 1.6rem 0 0;box-shadow:0 -12px 30px #0b1c1626}
   .step{align-self:start;gap:.75rem}
   .step h2,.step h3{font-size:clamp(1.75rem,7.6vw,2.6rem)}
   .step p{font-size:1.05rem}
   #limit{gap:0 1.2rem;grid-template-columns:1fr 1fr}#limit label{grid-template-columns:1fr;gap:0;font-size:.98rem}
   #limit input{height:40px}
-  .s0{padding-top:18.5em}.pic{top:4.2em;height:13.4em}[data-step="1"] .pic{height:9.4em}.s1{padding-top:10em;gap:.5em}.s1 u{padding:.55em}
-  .gift{margin-top:1.8em}.gift svg{width:6.5em;height:6.5em}
+  .s0{padding-top:18.5em}.s2{padding-top:8.4em;gap:.5em}.s1{padding-top:10em;gap:.5em}.s1 u{padding:.55em}
+  .gift{margin-top:1.3em}.gift svg{width:6.5em;height:6.5em}
   .bill{margin-top:1em;font-size:.97em}.bill p{padding:.36em 0}.bill strong{margin-bottom:.2em;font-size:1.3em}.bill .sum{margin-top:0;padding:.5em .6em}
   #mine{grid-template-columns:1fr}
   .tag.big{margin-top:-1rem;width:15rem}.big .thread{height:6rem}
@@ -318,6 +311,11 @@ legend,#pages section>label>span{font-weight:700;padding:0;margin-bottom:.5rem;d
   .steps{padding-top:1rem}
   .step{gap:.55rem}.step .chips{gap:.4rem}.step .chips span{min-height:44px;padding:.2rem .8rem}
   .step .go{min-height:48px}
+  .pin .stick{padding-top:5rem}
+  .pin .onward,.pin .step:last-child>p:first-of-type{display:none}
+  .pin .steps{padding-top:.8rem;gap:.8rem}
+  .pin .step:last-child{gap:.35rem}.pin #limit input{height:36px}.pin .step:last-child .reply{font-size:.98rem;line-height:1.35}
+  .pin .bill strong{display:none}.pin .bill{margin-top:.8em}
 }
 @media(max-width:600px){
   .all thead{display:none}
