@@ -233,7 +233,7 @@ legend,#pages section>label>span{font-weight:700;padding:0;margin-bottom:.5rem;d
 #forward{flex:1}
 #draft{white-space:pre-line;overflow-wrap:anywhere;background:#d9f7d2;border-radius:1.2rem 1.2rem 1.2rem .3rem;padding:1rem 1.2rem;margin-top:1rem}
 #case{width:min(58rem,calc(100vw - 1.5rem))}
-#case>div{padding:0 clamp(1.2rem,4vw,3rem) 2.5rem;display:grid;gap:1.3rem;overflow:auto;min-height:0;grid-template-columns:minmax(0,1fr)}
+#case>div{padding:0 clamp(1.2rem,4vw,3rem) 2.5rem;display:grid;gap:1.3rem;overflow:auto;min-height:0;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr)}
 #case h2{font-size:clamp(1.9rem,4.4vw,3.3rem);padding-right:0}
 #case h3{font-size:1.35rem;letter-spacing:-.02em}
 #case .lead{font-size:1.2rem}
