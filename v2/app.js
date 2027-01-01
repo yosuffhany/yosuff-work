@@ -39,7 +39,14 @@ function print(item) {
     ['Ad spend', ...periods.map(({month}) => num(Math.round(month[0])))],
     ['Sales', ...periods.map(({month}) => num(Math.round(month[1])))]
   ]));
-  $('#decision').textContent = cases[item.key].decision;
+  const story = {
+    fashion: ['Could we grow without paying more per order?', 'I moved budget to proven ads and tested new photos and videos for each collection.'],
+    coffee: ['Could we lower the cost of a conversion?', 'I split the Google Ads budget by product line and ran Search alongside Performance Max.'],
+    jackets: ['Which products could take more budget?', 'I separated the products into campaigns and tested customer videos against studio footage.'],
+    newstore: ['How do we get the first orders?', 'I linked each ad to its product page and moved spend to products that sold.']
+  }[item.key];
+  $('#problem').textContent = story[0];
+  $('#decision').textContent = story[1];
   $('.line1').replaceChildren(el('b', item.figure), item.line);
   $('.after').textContent = item.after || '';
 }
@@ -79,13 +86,71 @@ function table(caption, heads, rows) {
 print(printed);
 function openSheet(...parts) {
   sheet.lastElementChild.replaceChildren(...parts);
+  $('#case header span').textContent = parts[0].classList.contains('shop-demo') ? 'Demo store' : parts[0].classList.contains('viewer') ? 'Project preview' : 'Campaign report';
   sheet.showModal();
+  sheet.lastElementChild.scrollTop = 0;
   sheet.scrollTop = 0;
 }
-const openPicture = (src, {alt, width, height}) => {
-  const big = el('img', '', {src, alt, className: 'wide'});
-  big.style.aspectRatio = width + '/' + height; // keeps its place while it loads
-  openSheet(big);
+function viewer(src, alt) {
+  const panel = el('div', '', {className:'viewer'});
+  const toggle = el('button','Zoom in +', {className:'zoom'});
+  const frame = el('div','',{className:'frame',tabIndex:0});
+  const img = el('img','',{src,alt});
+  frame.append(img);
+  toggle.onclick = img.onclick = () => {
+    const large = frame.classList.toggle('large');
+    toggle.textContent = large ? 'Fit image −' : 'Zoom in +';
+    toggle.setAttribute('aria-expanded', String(large));
+    frame.scrollLeft = frame.scrollTop = 0;
+  };
+  img.onerror = () => {
+    toggle.textContent = 'Retry image';
+    toggle.onclick = () => { panel.replaceWith(viewer(src, alt)); };
+  };
+  panel.append(toggle,frame);
+  return panel;
+}
+const openPicture = (src, {alt}) => openSheet(viewer(src, alt));
+
+$('#shop').onclick = () => {
+  const demo = $('#shop-template').content.firstElementChild.cloneNode(true);
+  const find = selector => demo.querySelector(selector);
+  const quantity = find('output'), delivery = find('select'), action = find('.go'), edit = find('.edit');
+  const [minus, plus] = demo.querySelectorAll('.qty button');
+  let stage = 0, count = 1;
+  for (const size of ['S','M','L','XL']) {
+    const label = el('label');
+    label.append(el('input','',{type:'radio',name:'shirt-size',value:size,checked:size === 'M'}),el('span',size));
+    find('.chips').append(label);
+  }
+  function render() {
+    const size = find('input:checked').value;
+    find('h2').textContent = ['Black cotton tee','Your bag','Review order','Demo complete'][stage];
+    find('fieldset').hidden = stage !== 0;
+    find('.qty').hidden = stage > 1;
+    minus.disabled = count === 1;
+    plus.disabled = count === 10;
+    quantity.value = count;
+    delivery.parentElement.hidden = stage !== 1;
+    edit.hidden = stage === 0 || stage === 3;
+    edit.textContent = stage === 2 ? 'Edit bag' : 'Edit product';
+    const total = egp(450 * count + Number(delivery.value));
+    const line = count + ' × Black tee, size ' + size + (count >= 2 ? ' + free gift' : '');
+    find('.summary').textContent = ['', line + ' · Total with delivery ' + total, line + ' · ' + delivery.selectedOptions[0].text + ' · Total ' + total, 'No payment taken. No order placed.'][stage];
+    action.textContent = ['Add to bag','Review order','Finish demo','Shop again'][stage];
+  }
+  minus.onclick = () => { count--; render(); };
+  plus.onclick = () => { count++; render(); };
+  delivery.onchange = render;
+  edit.onclick = () => { stage--; render(); };
+  action.onclick = () => {
+    stage = (stage + 1) % 4;
+    if (!stage) { count = 1; delivery.selectedIndex = 0; }
+    render();
+    find('h2').focus();
+  };
+  render();
+  openSheet(demo);
 };
 function openCase(key) {
   const entry = cases[key], r = RESULT(key), unit = r.conversions ? 'conversion' : 'order';
@@ -96,7 +161,7 @@ function openCase(key) {
     const lines = [[unit === 'order' ? 'Orders' : 'Conversions', m => num(m[2], unit === 'order' ? 0 : 2)], ['Cost per ' + unit, m => num(m[0] / m[2], 2)], ['Sales', m => num(m[1])], ['Ad spend', m => num(m[0])], ['Sales per 1 EGP', m => num(m[1] / m[0], 2)]];
     parts.push(table((r.conversions ? 'Google Ads' : 'Meta Ads') + ', 2026, in EGP', names, lines.map(([name, get]) => [name, ...entry.months.map(get)])), el('p', entry.tradeoff));
   }
-  parts.push(el('h3', 'What I did'), did, el('img', '', {src: `assets/${r.proof}.jpg`, width: r.size[0], height: r.size[1], alt: 'Screenshot from ' + r.from}), el('p', r.from + '. ' + (entry ? entry.note : key === 'food' ? 'The order count uses website purchases in Results. Orders created is a separate metric.' : ''), {className: 'small'}));
+  parts.push(el('h3', 'What I did'), did, viewer(`assets/${r.proof}.jpg`, 'Screenshot from ' + r.from), el('p', r.from + '. ' + (entry ? entry.note : key === 'food' ? 'The order count uses website purchases in Results. Orders created is a separate metric.' : ''), {className: 'small'}));
   openSheet(...parts);
 }
 for (const box of $$('dialog')) {
@@ -108,6 +173,8 @@ for (const box of $$('dialog')) {
 const how = $('#how'), steps = $$('.step'), chosen = name => $$(`[name=${name}]:checked`).map(i => i.value);
 function setStep(step) {
   how.dataset.step = step;
+  $$('.screen .s').forEach((panel,i) => panel.inert = i !== step);
+  $('#recap').hidden = step !== 3;
   steps.forEach((s, i) => { s.classList.toggle('on', i === step); s.inert = i !== step; });
   $$('.jump button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
 }
@@ -152,20 +219,17 @@ $('#add').onclick = () => {
   showLimit();
 };
 showAd(); showPage(); showCart();
-/* The scroll moves this scene: the photo shrinks from the ad to the page to the cart, always in the middle of the phone.
-   `goal` is where the scroll is, from 0 to 3, and `at` follows it softly. Where the screen is too short, or motion is
-   reduced, nothing is held in place and the buttons move it instead. */
-const stick = $('.stick'), card = $('.steps'), pic = $('.pic'), photo = $('.pic img'), tee = $('.tee'), phone = $('.phone'), narrow = matchMedia('(max-width:860px)');
+// Scroll always moves the page. Only deliberate choices change the preview.
+const pic = $('.pic'), photo = $('.pic img'), tee = $('.tee'), phone = $('.phone'), narrow = matchMedia('(max-width:860px)');
 const COLORS = [[255, 189, 208], [169, 204, 255], [165, 223, 183], [255, 212, 71]], TILT = [[0], [-2.5], [2.5], [0]];
 // top, height, width and corner of the photo in each step, in em of the phone
 const PLACES = {wide: [[5, 20, 19.4, 0], [0, 18, 19.4, 0], [1.7, 7, 7, 1.2], [-9, 7, 7, 1.2]], narrow: [[4.2, 13.4, 19.4, 0], [0, 9.4, 19.4, 0], [1.5, 6.2, 6.2, 1], [-8, 6.2, 6.2, 1]]};
-let pinned = false, goal = 0, at = 0, rise = 0, before = 0, moving = false, toRead = false;
+let goal = 0, at = 0, rise = 0, before = 0, moving = false;
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const between = (list, p) => {
   const i = clamp(Math.floor(p), 0, 2), t = clamp((p - i - .12) / .76, 0, 1), f = t * t * (3 - 2 * t);
   return list[i].map((n, k) => n + (list[i + 1][k] - n) * f);
 };
-const reach = () => how.offsetHeight - stick.offsetHeight;
 function draw() {
   const [top, height, width, corner] = between(PLACES[narrow.matches ? 'narrow' : 'wide'], at), up = Math.max(rise, clamp(at / .6, 0, 1));
   Object.assign(pic.style, {top: top + 'em', height: height + 'em', width: width + 'em', left: (19.4 - width) / 2 + 'em', borderRadius: corner + 'em'});
@@ -176,12 +240,6 @@ function draw() {
   how.style.backgroundColor = `rgb(${between(COLORS, at).map(Math.round)})`;
   phone.style.rotate = between(TILT, at)[0].toFixed(2) + 'deg';
   how.style.setProperty('--p', (at / 3).toFixed(4));
-  const step = Math.round(at);
-  if (String(step) !== how.dataset.step) {
-    setStep(step);
-    fitCard();
-    if (toRead) steps[step].querySelector('h2,h3').focus({preventScroll: true});
-  }
 }
 function wake() {
   if (calm) { at = goal; rise = +how.classList.contains('worn'); return draw(); }
@@ -200,39 +258,18 @@ function tick(now) {
   draw();
   if (moving) requestAnimationFrame(tick);
 }
-function scrub() {
-  if (!pinned) return;
-  goal = clamp(-how.getBoundingClientRect().top / reach() * 3, 0, 3);
-  if (goal !== at) wake();
-}
-// On a phone the white card is only as tall as the step in it, so the phone above stays in view.
-function fitCard() {
-  const box = getComputedStyle(card);
-  card.style.height = pinned && narrow.matches ? steps[+how.dataset.step].offsetTop + steps[+how.dataset.step].offsetHeight + parseFloat(box.paddingBottom) + 'px' : '';
-}
-function layout() {
-  how.classList.add('pin');
-  pinned = !calm && stick.offsetHeight >= (narrow.matches ? 600 : 640);
-  how.classList.toggle('pin', pinned);
-  fitCard();
-  scrub();
-  draw();
-}
-function goTo(step) {
-  if (pinned) return scrollTo({top: scrollY + how.getBoundingClientRect().top + reach() * step / 3, behavior: smooth});
+function goTo(step, focus = false) {
   goal = step;
+  setStep(step);
   wake();
-  const {top} = how.getBoundingClientRect();
-  if (top < 0 || top > innerHeight * .4) how.scrollIntoView({behavior: smooth});
+  if (focus) steps[step].querySelector('h2,h3').focus({preventScroll:true});
+  if (how.getBoundingClientRect().top < 0) how.scrollIntoView({behavior:smooth});
 }
-$$('.jump button').forEach((b, i) => b.onclick = () => { toRead = false; goTo(i); });
-$$('.onward').forEach((b, i) => b.onclick = () => { toRead = true; goTo(i + 1); });
+$$('.jump button').forEach((b,i) => b.onclick = () => goTo(i));
+$$('.onward').forEach((b,i) => b.onclick = () => goTo(i+1,true));
+$$('.shop-action').forEach((b,i) => b.onclick = () => goTo(i+1,true));
 setStep(0);
-steps.forEach(step => new ResizeObserver(fitCard).observe(step));
-addEventListener('scroll', scrub, {passive: true});
-// The height changes by itself when a phone hides its address bar. Only a new width is a new layout.
-let lastWidth = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== lastWidth || !narrow.matches) { lastWidth = innerWidth; layout(); } });
+narrow.addEventListener('change', draw);
 
 // What an order may cost in ads. Delivery is paid on every order, sales only on delivered ones.
 const limit = $('#limit');
@@ -257,7 +294,7 @@ how.addEventListener('change', showLimit);
 limit.onsubmit = e => e.preventDefault();
 showLimit();
 ready = true;
-layout();
+draw();
 
 // A separate sample cart, independent of the shirt calculator.
 let arabic = false, added = false;
@@ -320,7 +357,7 @@ const groups = [
   ["What's the problem?", [
     {name: 'problems', label: 'Choose all that fit', wrong: 'Choose at least one problem.', many: true, options: ['Not enough orders', 'Ads cost too much', "People visit but don't buy", 'I need a store', 'I want to grow', 'Something else']},
     {name: 'goal', label: 'What do you want to reach?', hint: '10 orders a day without losing money on ads.', wrong: 'Write what you want to reach, even in a few words.', long: true, max: 500}]],
-  ['How do I reach you?', [
+  ['Contact details', [
     {name: 'name', label: 'Your name', wrong: 'Write your name.', max: 80, auto: 'name'},
     {name: 'phone', label: 'WhatsApp number', hint: '010 1234 5678', type: 'tel', wrong: 'Write a WhatsApp number with 8 to 15 digits. Add the country code if it is not Egyptian.', max: 25, auto: 'tel'},
     {name: 'day', label: 'Best day', type: 'date', wrong: 'Pick a day from today to three weeks from now. If it is late in Egypt, start from tomorrow.'},
@@ -442,10 +479,13 @@ function showNote() {
   $('#fine').hidden = page !== SENT - 1 || !LEADS;
   $('#ask-title').textContent = page === SENT ? 'Now press send in WhatsApp' : PAGES[page][0];
   $('#at').textContent = page === SENT ? '' : `${page + 1} of ${SENT}`;
-  $('#far').value = page;
+  $('#far').value = Math.min(page+1,SENT);
+  $('#picked').hidden = page !== 1;
+  $('#picked').textContent = [get('want'),get('stage')].map(key => ({ads:'Ads',store:'Shopify store',both:'Ads + store',new:'Pre-launch',some:'A few orders',daily:'Daily orders'})[key]).join(' · ');
+
   $('#fresh').hidden = page !== SENT;
   $('#back').hidden = page === 0;
-  $('#forward').textContent = page === SENT ? 'Open WhatsApp again' : page === SENT - 1 ? 'Send on WhatsApp' : 'Next';
+  $('#forward').textContent = page === SENT ? 'Reopen WhatsApp' : page === SENT - 1 ? 'Open WhatsApp' : 'Next';
 }
 function keep() {
   try { sessionStorage.setItem(KEEP, JSON.stringify({page, submitted: request.submitted, shared: $('#share').checked ? limitLine : '', id: request.id, saved: request.saved, fields: [...new FormData(note)]})); } catch {}
@@ -474,6 +514,7 @@ function turn(to) {
 function openAsk({want, stage} = {}) {
   if (want) { note.querySelector(`[name=want][value=${want}]`).checked = true; page = 0; }
   if (stage) note.querySelector(`[name=stage][value=${stage}]`).checked = true;
+  if (page === 0 && get('want') && get('stage')) page = 1;
   ask.showModal();
   turn(page);
 }
@@ -539,15 +580,14 @@ function hang(tag) {
   };
   return push => { if (calm) return; speed = Math.max(-190, Math.min(190, speed + push)); if (!running) { running = true; before = performance.now(); requestAnimationFrame(swing); } };
 }
-const [front, last] = $$('.tag').map(tag => {
+const [last] = $$('.tag').map(tag => {
   const push = hang(tag);
   let x = null;
   tag.addEventListener('pointerleave', () => { x = null; });
   tag.addEventListener('pointermove', e => { if (x !== null) push((e.clientX - x) * 2.2); x = e.clientX; });
   return push;
 });
-$('.tag').onclick = () => front(130);
-setTimeout(() => front(150), 900);
+
 $('#product').addEventListener('input', () => last(25));
 new IntersectionObserver(([e]) => e.isIntersecting && last(140), {threshold: .5}).observe($('.tag.big'));
 
