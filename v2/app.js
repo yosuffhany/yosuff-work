@@ -1,0 +1,358 @@
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (tag, text, props) => Object.assign(document.createElement(tag), text && {textContent: text}, props);
+const num = (n, places = 0) => n.toLocaleString('en-US', {minimumFractionDigits: places, maximumFractionDigits: places});
+const egp = n => num(n) + ' EGP';
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smooth = calm ? 'instant' : 'smooth';
+
+
+/* ---- Two halves: the one you choose grows ---- */
+const halves = $$('.half');
+halves.forEach(half => half.firstElementChild.onclick = () => halves.forEach(h => {
+  h.classList.toggle('on', h === half);
+  h.firstElementChild.setAttribute('aria-expanded', String(h === half));
+}));
+
+/* ---- Results on paper. One printed line stands for a fixed amount, so the two lengths compare honestly. ---- */
+const PRINTS = [
+  {key: 'fashion', figure: '+71%', line: 'more orders in a month for a fashion store.', after: 'December was lower. Every month is in the case.', per: 50, unit: 'orders'},
+  {key: 'coffee', figure: '−22%', line: 'cost per conversion on Google for a coffee brand. Here the shorter paper is the better one.', per: 2, unit: 'EGP for each conversion', cost: true},
+  {key: 'jackets', figure: '5.5×', line: 'the orders in one month for jackets and knitwear.', after: 'December cost more per order. Every month is in the case.', per: 10, unit: 'orders'},
+  {key: 'newstore', figure: '256', line: "orders in a new store's first eight days of ads.", per: 5, unit: 'orders'}
+];
+const pair = entry => {
+  const i = entry === cases.coffee || entry.periods ? entry.months.length - 1 : 1;
+  const names = entry.periods ? entry.periods.map(p => p + ' Dec') : ['October', 'November', 'December'];
+  return [i - 1, i].map(n => ({name: names[n], month: entry.months[n]}));
+};
+let printed = PRINTS[0];
+function print(item) {
+  printed = item;
+  $$('.pick button').forEach((b, i) => b.setAttribute('aria-pressed', String(PRINTS[i] === item)));
+  $('.papers').replaceChildren(...pair(cases[item.key]).map(({name, month: [spent, sales, count]}, i) => {
+    const value = item.cost ? spent / count : count, rows = Math.round(value / item.per);
+    const slot = el('div', '', {className: 'slot'}), paper = el('div', '', {className: 'paper'});
+    paper.style.setProperty('--rows', rows);
+    paper.style.setProperty('--i', i);
+    paper.append(el('i'));
+    slot.append(el('b', num(value, item.cost ? 2 : 0)), el('span', name), paper);
+    return slot;
+  }));
+  $('.scale').textContent = `One line is ${item.per} ${item.unit}.`;
+  $('.line1').replaceChildren(el('b', item.figure), item.line);
+  $('.after').textContent = item.after || '';
+}
+PRINTS.forEach(item => {
+  const b = el('button', cases[item.key].label, {type: 'button'});
+  b.onclick = () => print(item);
+  $('.pick').append(b);
+});
+print(printed);
+$('#open-case').onclick = () => openCase(printed.key);
+new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { $('.printer').classList.add('go-print'); watch.disconnect(); } }, {threshold: .35}).observe($('.printer'));
+$$('.peel').forEach(b => { b.setAttribute('aria-label', 'Enlarge: ' + b.firstChild.alt); b.onclick = () => openPicture('assets/' + b.dataset.img, b.firstChild.alt); });
+
+const RESULT = key => RESULTS.find(r => r.proof === 'proof-' + key);
+[...RESULTS].sort((a, b) => b.x - a.x).forEach(r => {
+  const row = el('tr'), name = el('th', r.name, {scope: 'row'}), cell = el('td');
+  name.append(el('small', r.from));
+  const look = el('button', 'Details', {type: 'button'});
+  look.setAttribute('aria-label', 'Details, ' + r.name);
+  look.onclick = () => openCase(r.proof.slice(6));
+  cell.append(look);
+  row.append(name, el('td', num(r.spent)), el('td', num(r.sales)), el('td', r.x + '×'), cell);
+  $('.all tbody').append(row);
+});
+
+/* ---- One case, in a window ---- */
+const sheet = $('#case');
+function table(caption, heads, rows) {
+  const t = el('table'), head = el('tr'), body = el('tbody');
+  head.append(el('td'), ...heads.map(h => el('th', h, {scope: 'col'})));
+  rows.forEach(([name, ...cells]) => { const row = el('tr'); row.append(el('th', name, {scope: 'row'}), ...cells.map(c => el('td', c))); body.append(row); });
+  const top = el('thead'); top.append(head);
+  t.append(el('caption', caption), top, body);
+  const wrap = el('div', '', {className: 'scroll'}); wrap.append(t);
+  return wrap;
+}
+function openSheet(...parts) {
+  sheet.lastElementChild.replaceChildren(...parts);
+  sheet.showModal();
+  sheet.scrollTop = 0;
+}
+const openPicture = (src, alt) => openSheet(el('img', '', {src, alt, className: 'wide'}));
+function openCase(key) {
+  const entry = cases[key], r = RESULT(key), unit = r.conversions ? 'conversion' : 'order';
+  const did = el('ul'); did.append(...r.did.map(t => el('li', t)));
+  const parts = [el('h2', entry ? entry.title : r.name), el('p', entry ? entry.decision : `${num(r.orders)} orders at ${egp(Math.round(r.spent / r.orders))} in ads each.`, {className: 'lead'})];
+  if (entry) {
+    const names = entry.periods ? entry.periods.map(p => p + ' Dec') : ['October', 'November', 'December'];
+    const lines = [[unit === 'order' ? 'Orders' : 'Conversions', m => num(m[2], unit === 'order' ? 0 : 2)], ['Cost per ' + unit, m => num(m[0] / m[2], 2)], ['Sales', m => num(m[1])], ['Ad spend', m => num(m[0])], ['Sales per 1 EGP', m => num(m[1] / m[0], 2)]];
+    parts.push(table((r.conversions ? 'Google Ads' : 'Meta Ads') + ', 2026, in EGP', names, lines.map(([name, get]) => [name, ...entry.months.map(get)])), el('p', entry.tradeoff));
+  }
+  parts.push(el('h3', 'What I did'), did, el('img', '', {src: `assets/${r.proof}.jpg`, width: r.size[0], height: r.size[1], alt: 'Screenshot from ' + r.from}), el('p', r.from + '. ' + (entry ? entry.note : key === 'food' ? 'The order count uses website purchases in Results. Orders created is a separate metric.' : ''), {className: 'small'}));
+  openSheet(...parts);
+}
+for (const box of $$('dialog')) {
+  box.querySelector('.close').onclick = () => box.close();
+  box.addEventListener('pointerdown', e => { if (e.target === box) box.close(); });
+}
+
+/* ---- How I work: one phone, four moments ---- */
+const how = $('#how'), steps = $$('.step'), chosen = name => $$(`[name=${name}]:checked`).map(i => i.value);
+function setStep(step) {
+  if (how.dataset.step === String(step) && steps[step].classList.contains('on')) return;
+  how.dataset.step = step;
+  steps.forEach((s, i) => { s.classList.toggle('on', i === step); s.inert = i !== step; });
+}
+const reply = (i, text) => { steps[i].querySelector('.reply').textContent = text; };
+function showAd() {
+  const worn = chosen('ad')[0] === 'worn';
+  how.classList.toggle('worn', worn);
+  $('.hook').textContent = worn ? "Heavy cotton that keeps its shape. 450 EGP." : 'New T-shirt. Order now!';
+  reply(0, worn ? "I'd start here. You see the fit and the price before you click." : 'It looks like a hundred other ads. I would test it, but with little money.');
+}
+function showPage() {
+  const on = chosen('fix'), has = name => on.includes(name), ar = has('arabic'), page = $('#page');
+  page.dir = ar ? 'rtl' : 'ltr';
+  page.lang = ar ? 'ar' : 'en';
+  $('.name').textContent = ar ? 'تيشيرت قطن تقيل، أسود' : 'Heavy cotton T-shirt, black';
+  $('.price').textContent = has('price') ? (ar ? '450 جنيه' : '450 EGP') : ar ? 'السعر في الخاص' : 'DM for the price';
+  $('.price').classList.toggle('bad', !has('price'));
+  $('.when').textContent = ar ? 'يوصلك من يومين لأربع أيام' : 'Arrives in 2 to 4 days';
+  $('.buy').textContent = ar ? 'أضف للسلة' : 'Add to cart';
+  page.classList.toggle('when-on', has('when'));
+  page.classList.toggle('sizes-on', has('sizes'));
+  reply(1, ['', 'One less reason to leave.', 'Two fewer reasons to leave.', 'Almost there.', "Now it answers what people ask before they buy."][on.length]);
+}
+let two = false;
+function showCart() {
+  how.classList.toggle('won', two);
+  $('.items').textContent = two ? '2 T-shirts, 900 EGP' : '1 T-shirt, 450 EGP';
+  $('.s2 progress').value = two ? 900 : 450;
+  $('.gift-line').textContent = two ? 'You earned a gift!' : '450 EGP more for a gift';
+  $('#add').textContent = two ? 'Take it out' : 'Add another T-shirt';
+  reply(2, two ? 'Same ad, same delivery, twice the order.' : '');
+}
+how.addEventListener('change', e => { if (e.target.name === 'ad') showAd(); if (e.target.name === 'fix') showPage(); });
+$('#add').onclick = () => { two = !two; showCart(); };
+showAd(); showPage(); showCart();
+
+// What an order may cost in ads. Delivery is paid on every order, sales only on delivered ones.
+const limit = $('#limit');
+let limitLine = '';
+function showLimit() {
+  const v = Object.fromEntries([...limit.elements].filter(f => f.type === 'range').map(f => {
+    f.previousElementSibling.textContent = f.name === 'done' ? f.value + '%' : egp(+f.value);
+    f.style.setProperty('--at', (f.value - f.min) / (f.max - f.min));
+    return [f.name, +f.value];
+  }));
+  const lost = Math.round((1 - v.done / 100) * (v.price - v.cost)), pay = Math.floor(v.done / 100 * (v.price - v.cost) - v.ship), fine = pay >= 1;
+  const row = (name, value, cls = '') => { const p = el('p', '', {className: cls}); p.append(el('span', name), el('b', value)); return p; };
+  $('.bill').replaceChildren(el('strong', 'One order'), row('Customer pays', num(v.price)), row('Product', '−' + num(v.cost)), row('Delivery', '−' + num(v.ship)), ...(v.price > v.cost ? [row('Orders that come back', '−' + num(lost))] : []), row('Left for ads', fine ? egp(pay) : 'Nothing', 'sum'));
+  $('#most').textContent = fine ? `Pay more than ${egp(pay)} in ads for an order, and you lose money. Rent and salaries are not counted.` : 'This order leaves nothing for ads. Change the price, the cost or the delivery rate first.';
+  limitLine = fine ? `I can pay up to ${egp(pay)} in ads for one order.` : '';
+}
+limit.oninput = showLimit;
+limit.onsubmit = e => e.preventDefault();
+showLimit();
+
+/* ---- The free call: five short pages, then WhatsApp ----
+   This trial version does not save to the Google Sheet. Connect it when it becomes the real site. */
+const PAGES = [
+  ['What do you need?', [
+    {name: 'want', label: 'I want to', wrong: 'Choose what you need.', options: {ads: 'Create ads', store: 'Build a store', both: 'Both'}},
+    {name: 'stage', label: 'My store now', wrong: 'Choose how your store is doing.', options: {new: 'Not selling yet', some: 'A few orders', daily: 'Orders every day'}}]],
+  ['Your business', [
+    {name: 'brand', label: 'Brand name', wrong: "Write your brand name. If you don't have one yet, write what you plan to sell.", max: 80, auto: 'organization'},
+    {name: 'sells', label: 'What do you sell?', hint: "Kids' clothes, 3 to 10 years", wrong: 'Write what you sell.', max: 120},
+    {name: 'link', label: 'Store link, Instagram or any page', hint: 'yourstore.com or @yourstore', wrong: 'Add a link I can open, like yourstore.com, or an Instagram name like @yourstore.', max: 200},
+    {name: 'nolink', free: true, many: true, options: ["I don't have a page yet"]}]],
+  ['Your numbers', [
+    {name: 'price', label: 'Price of a usual order', wrong: 'Choose the price of a usual order.', options: ['Under 500 EGP', '500 to 1,000 EGP', '1,000 to 2,500 EGP', 'Over 2,500 EGP', 'Not sure yet']},
+    {name: 'orders', label: 'Orders a month', wrong: 'Choose how many orders you get a month.', options: ['Under 50', '50 to 300', '300 to 1,000', 'Over 1,000']},
+    {name: 'budget', label: 'Ad budget a month', wrong: 'Choose your ad budget.', options: ['Nothing yet', 'Under 20,000 EGP', '20,000 to 100,000 EGP', 'Over 100,000 EGP']},
+    {name: 'platforms', label: 'Where do you advertise?', wrong: 'Choose where you advertise.', many: true, options: ['Meta', 'TikTok', 'Google', 'Nowhere yet']}]],
+  ["What's the problem?", [
+    {name: 'problems', label: 'Choose all that fit', wrong: 'Choose at least one problem.', many: true, options: ['Not enough orders', 'Ads cost too much', "People visit but don't buy", 'I need a store', 'I want to grow', 'Something else']},
+    {name: 'goal', label: 'What do you want to reach?', hint: '10 orders a day without losing money on ads.', wrong: 'Write what you want to reach, even in a few words.', long: true, max: 500}]],
+  ['How do I reach you?', [
+    {name: 'name', label: 'Your name', wrong: 'Write your name.', max: 80, auto: 'name'},
+    {name: 'phone', label: 'WhatsApp number', hint: '010 1234 5678', type: 'tel', wrong: 'Write a WhatsApp number with 8 to 15 digits. Add the country code if it is not Egyptian.', max: 25, auto: 'tel'},
+    {name: 'day', label: 'Best day', type: 'date', wrong: 'Pick a day from today to three weeks from now. If it is late in Egypt, start from tomorrow.'},
+    {name: 'time', label: 'Best time, Egypt time', wrong: 'Choose the best time for you.', options: ['12 to 3 pm', '3 to 6 pm', '6 to 9 pm', 'Any time']}]]
+];
+const SENT = PAGES.length, KEEP = 'v2-request-b';
+const ask = $('#ask'), note = $('#note'), wrong = $('#wrong');
+let page = 0, useLimit = false;
+const isoDay = ahead => { const d = new Date(); d.setDate(d.getDate() + ahead); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+const digits = text => text.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6f0).replace(/[^\d+]/g, '');
+const isLink = text => text.split(/\s+/).some(word => /^@[\w.]{2,}$/.test(word) || /^(https?:\/\/)?([\p{L}\p{N}-]+\.)+\p{L}{2,}([/?#:]\S*)?$/iu.test(word));
+PAGES.forEach(([, questions]) => {
+  const section = el('section');
+  for (const q of questions) {
+    const holder = el(q.options ? 'fieldset' : 'label');
+    if (q.label) holder.append(el(q.options ? 'legend' : 'span', q.label));
+    if (q.options) {
+      const chips = el('div', '', {className: 'chips'});
+      for (const [value, text] of Array.isArray(q.options) ? q.options.map(o => [o, o]) : Object.entries(q.options)) {
+        const chip = el('label');
+        chip.append(el('input', '', {type: q.many ? 'checkbox' : 'radio', name: q.name, value}), el('span', text));
+        chips.append(chip);
+      }
+      holder.append(chips);
+    } else {
+      const field = el(q.long ? 'textarea' : 'input', '', {name: q.name, placeholder: q.hint || '', dir: q.type === 'tel' ? 'ltr' : 'auto', autocomplete: q.auto || 'off'});
+      if (q.type) field.type = q.type;
+      if (q.max) field.maxLength = q.max;
+      if (q.type === 'date') Object.assign(field, {min: isoDay(0), max: isoDay(21)});
+      holder.append(field);
+    }
+    q.holder = holder;
+    section.append(holder);
+  }
+  $('#pages').append(section);
+});
+const QUESTIONS = PAGES.flatMap(([, list]) => list);
+const Q = name => QUESTIONS.find(q => q.name === name);
+const get = name => new FormData(note).getAll(name).join(', ').trim();
+const egypt = () => Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'}).formatToParts().map(p => [p.type, p.value]));
+const over = {'12 to 3 pm': 14, '3 to 6 pm': 17, '6 to 9 pm': 20, 'Any time': 20}; // one hour before each part of the day ends
+function fits(q) {
+  if (q.free || q.holder.hidden) return true;
+  const value = get(q.name);
+  if (q.name === 'link') return Boolean(get('nolink')) || isLink(value);
+  if (q.name === 'phone') return /^\+?\d{8,15}$/.test(digits(value));
+  if (q.name === 'day') { const e = egypt(); return value >= isoDay(0) && value <= isoDay(21) && !(value === [e.year, e.month, e.day].join('-') && +e.hour >= 20); }
+  return Boolean(value);
+}
+const SAID = {ads: 'create ads for my store', store: 'build a store', both: 'build a store and create ads for it', new: 'My store is not selling yet.', some: 'I get a few orders.', daily: 'I get orders every day.'};
+function draft() {
+  const day = get('day') && new Date(get('day') + 'T12:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  const time = get('time');
+  const lines = [['Name', get('name')], ['My WhatsApp', digits(get('phone'))], ['Brand', get('brand')], ['I sell', get('sells')], ['Store', get('nolink') ? 'No page yet' : get('link')], ['Usual order', get('price')],
+    ['Orders a month', get('stage') === 'new' ? '' : get('orders')], ['Ad budget a month', get('budget')], ['I advertise on', get('platforms')], ['Problem', get('problems')], ['I want to reach', get('goal')],
+    ['Best time', [day, time && (time === 'Any time' ? 'any time' : time + ' Egypt time')].filter(Boolean).join(', ')]];
+  return ['Hi Yosuff, I would like the free 30 minute consultation.', `I want to ${SAID[get('want')]}.`, SAID[get('stage')], useLimit && limitLine, ...lines.filter(([, v]) => v).map(([k, v]) => k + ': ' + v)].filter(Boolean).join('\n');
+}
+function tell(q) {
+  $$('#note [aria-invalid]').forEach(f => { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); });
+  wrong.textContent = q ? q.wrong : '';
+  if (!q) return;
+  q.holder.after(wrong);
+  const field = q.holder.querySelector('input,textarea');
+  field.setAttribute('aria-invalid', 'true');
+  field.setAttribute('aria-describedby', 'wrong');
+  field.focus({preventScroll: true});
+  q.holder.scrollIntoView({block: 'center', behavior: smooth});
+}
+function showNote() {
+  [...$('#pages').children].forEach((section, i) => { section.hidden = i !== page; });
+  const fresh = get('stage') === 'new';
+  Q('orders').holder.hidden = fresh;
+  Q('nolink').holder.hidden = !fresh;
+  if (!fresh) note.elements.nolink.checked = false;
+  note.elements.link.disabled = note.elements.nolink.checked;
+  const e = egypt(), today = get('day') === [e.year, e.month, e.day].join('-');
+  note.querySelectorAll('[name=time]').forEach(o => { o.disabled = today && +e.hour >= over[o.value]; if (o.disabled) o.checked = false; });
+  $('#sent').hidden = page !== SENT;
+  if (page === SENT) $('#draft').textContent = draft();
+  $('#ask-title').textContent = page === SENT ? 'Now press send in WhatsApp' : PAGES[page][0];
+  $('#at').textContent = page === SENT ? '' : `${page + 1} of ${SENT}`;
+  $('#far').value = page;
+  $('#back').hidden = page === 0;
+  $('#forward').textContent = page === SENT ? 'Open WhatsApp again' : page === SENT - 1 ? 'Send on WhatsApp' : 'Next';
+}
+function keep() {
+  try { sessionStorage.setItem(KEEP, JSON.stringify({page, useLimit, fields: [...new FormData(note)]})); } catch {}
+}
+try {
+  const kept = JSON.parse(sessionStorage.getItem(KEEP));
+  if (kept) {
+    ({page, useLimit} = kept);
+    for (const [name, value] of kept.fields) for (const f of note.querySelectorAll(`[name="${name}"]`)) { if (f.matches('[type=radio],[type=checkbox]')) f.checked ||= f.value === value; else f.value = value; }
+  }
+} catch {}
+function turn(to) {
+  page = to;
+  tell();
+  showNote();
+  keep();
+  ask.scrollTop = 0;
+  $('#ask-title').focus({preventScroll: true});
+}
+function openAsk({want, day} = {}) {
+  if (want) { note.querySelector(`[name=want][value=${want}]`).checked = true; page = 0; }
+  if (day) note.elements.day.value = day;
+  ask.showModal();
+  turn(page);
+}
+$$('[data-ask]').forEach(b => b.onclick = () => openAsk({want: b.dataset.ask}));
+$('#plan').onclick = () => { useLimit = true; openAsk(); };
+$('#back').onclick = () => turn(page - 1);
+note.oninput = ({target: {name, value, checked}}) => {
+  if (name === 'platforms' && checked) note.querySelectorAll('[name=platforms]').forEach(box => { if ((box.value === 'Nowhere yet') !== (value === 'Nowhere yet')) box.checked = false; });
+  tell();
+  showNote();
+  keep();
+};
+note.onsubmit = e => {
+  e.preventDefault();
+  // Before sending, every page is checked again, because an answer on page one can add a question later.
+  for (let i = page >= SENT - 1 ? 0 : page; i <= Math.min(page, SENT - 1); i++) {
+    const q = PAGES[i][1].find(q => !fits(q));
+    if (q) { if (i !== page) turn(i); return tell(q); }
+  }
+  if (page < SENT - 1) return turn(page + 1);
+  window.open('https://wa.me/201015119143?text=' + encodeURIComponent(draft()), '_blank', 'noopener,noreferrer');
+  turn(SENT);
+};
+
+$('#product').oninput = e => { $('#echo').textContent = e.target.value.trim() || e.target.placeholder; };
+$('#mine').onsubmit = e => {
+  e.preventDefault();
+  const sells = $('#product').value.trim();
+  if (sells) { note.elements.sells.value = sells; if (page === SENT) page = 0; }
+  openAsk();
+};
+
+/* ---- The name tag is a small pendulum. Push it, or pass the mouse over it. ---- */
+function hang(tag) {
+  let angle = 0, speed = 0, running = false, before = 0;
+  const swing = now => {
+    const dt = Math.min(.032, (now - before) / 1000); before = now;
+    speed += (-38 * angle - 1.5 * speed) * dt;
+    angle += speed * dt;
+    tag.style.rotate = angle.toFixed(2) + 'deg';
+    running = Math.abs(angle) > .05 || Math.abs(speed) > .5;
+    if (running) requestAnimationFrame(swing); else tag.style.rotate = '0deg';
+  };
+  return push => { if (calm) return; speed = Math.max(-190, Math.min(190, speed + push)); if (!running) { running = true; before = performance.now(); requestAnimationFrame(swing); } };
+}
+const [front, last] = $$('.tag').map(tag => {
+  const push = hang(tag);
+  tag.addEventListener('pointermove', e => e.pointerType === 'mouse' && push(e.movementX * 2.2));
+  return push;
+});
+$('.tag').onclick = () => front(130);
+setTimeout(() => front(150), 900);
+$('#product').addEventListener('input', () => last(25));
+new IntersectionObserver(([e]) => e.isIntersecting && last(140), {threshold: .5}).observe($('.tag.big'));
+
+/* ---- Scroll ---- */
+const links = $$('.top nav a');
+function follow() {
+  const box = how.getBoundingClientRect();
+  setStep(Math.max(0, Math.min(3, Math.round(-box.top / innerHeight))));
+  const here = links.filter(a => $(a.hash).getBoundingClientRect().top < innerHeight * .45).pop();
+  const past = $('#about').getBoundingClientRect().top < innerHeight * .45;
+  links.forEach(a => a === here && !past ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}
+addEventListener('scroll', follow, {passive: true});
+addEventListener('resize', follow);
+follow();
+$$('a[href^="#"]').forEach(a => a.onclick = e => {
+  e.preventDefault();
+  $(a.hash).scrollIntoView({behavior: smooth});
+  $(a.hash + ' [tabindex="-1"]').focus({preventScroll: true});
+});
