@@ -98,7 +98,7 @@ document.addEventListener('keydown', event => {
 // Periods contain spend, attributed value and the platform's purchase or conversion count.
 const cases = {
   fashion: {
-    label: 'Fashion', title: '69.1% more sales', accent: 'in November.',
+    label: 'Fashion', title: 'More orders.', accent: 'Lower CPA.',
     decision: 'I put more budget behind ads that were already converting and tested new photos, videos and customer-style clips with each collection.',
     tradeoff: 'From October to November, spend rose 65.9% and cost per purchase fell 2.9%. The gain didn’t last. December spend fell 59.0% and attributed sales fell 75.5%.',
     months: [[80242.84,790954.11,818],[133129.84,1337868,1397],[54536.56,327172,350]],
@@ -106,7 +106,7 @@ const cases = {
     topic: 'grow sales with Meta ads'
   },
   coffee: {
-    label: 'Coffee', title: '21.6% lower cost', accent: 'per conversion.',
+    label: 'Coffee', title: 'Less spend.', accent: 'More conversions.',
     decision: 'I split budgets by product line, with three Performance Max and two Search campaigns. A Search campaign that included the brand name contributed about a fifth of December’s value.',
     tradeoff: 'November value rose 66.7% on 9.3% more spend. In December, spend fell 11.3% and value slipped 3.0%, while conversions rose 13.1%.',
     months: [[81491.62,1822331.91,1010.73],[89100.83,3038362.18,1417.25],[79019.09,2948630.92,1603.55]],
@@ -114,7 +114,7 @@ const cases = {
     topic: 'lower my cost per conversion on Google'
   },
   jackets: {
-    label: 'Outerwear', title: '78 to 432', accent: 'purchases.',
+    label: 'Outerwear', title: 'Scaling a winter', accent: 'collection.',
     decision: 'I gave each product its own campaign, isolated proven videos in separate ad sets and tested customer videos alongside studio footage.',
     tradeoff: 'November spend grew 307.5% from October and purchase value grew 443.2%. December spend rose another 3.8%, but purchases fell 17.1% and cost per purchase rose to 193.49 EGP.',
     months: [[16382.13,87630,78],[66757.15,476020,432],[69271.05,412970,358]],
@@ -122,7 +122,7 @@ const cases = {
     topic: 'test product campaigns'
   },
   newstore: {
-    label: 'First launch', title: '256 purchases', accent: 'in eight days.',
+    label: 'First launch', title: 'From 109 to 147', accent: 'purchases.',
     decision: 'I sent each new product ad straight to its product page and shifted budget as orders came in.',
     tradeoff: 'The second four days brought 38 more purchases on 9.6% more spend. This was a first launch, so there was no previous month of advertising to compare.',
     periods: ['24–27','28–31'], months: [[7515.38,59500,109],[8234.18,84830,147]],
@@ -133,6 +133,14 @@ const cases = {
 const format = (n, places = 0) => n.toLocaleString('en-US', {minimumFractionDigits:places, maximumFractionDigits:places});
 function showStory(key) {
   const entry = cases[key];
+  const index = Object.keys(cases).indexOf(key);
+  $('#position').textContent = '0' + (index + 1) + ' / 04';
+  $('#prev').onclick = () => showStory(Object.keys(cases)[(index + 3) % 4]);
+  $('#next').onclick = () => showStory(Object.keys(cases)[(index + 1) % 4]);
+  const strip = $('.switch');
+  const current = strip.children[index];
+  strip.scrollTo({left:current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2,
+    behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
   const google = key === 'coffee';
   document.querySelectorAll('.switch button').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.key === key)));
   $('#story h3').replaceChildren(entry.title, el('br'), el('em', entry.accent));
@@ -183,10 +191,17 @@ function showStory(key) {
   $('#caption').textContent = entry.note + (google ? ' Account time (GMT+2).' : ' Cairo time.');
   $('.proof').onclick = () => $('#proof-' + key + ' .shot').click();
   $('#consult').textContent = 'Discuss ' + (google ? 'my ad costs' : key === 'newstore' ? 'my launch' : 'my sales') + ' ↗';
-  $('#consult').href = 'https://wa.me/201015119143?text=' + encodeURIComponent('Hi Yosuff, I want to ' + entry.topic + '. My store link is ');
+  $('#consult').onclick = () => { $('#goal').value = key; };
 }
 for (const [key, entry] of Object.entries(cases)) {
-  const tab = el('button',entry.label);
+  const tab = el('button');
+  const [result,context] = {
+    fashion:['+69.1%', 'Sales · Oct → Nov'],
+    coffee:['−21.6%', 'Cost / conv. · Dec'],
+    jackets:['432', 'Purchases · November'],
+    newstore:['256', 'Purchases · First 8 days']
+  }[key];
+  tab.append(el('span',entry.label),el('strong',result),el('span',context));
   tab.dataset.key = key;
   tab.setAttribute('aria-controls','story');
   tab.onclick = () => showStory(key);
@@ -229,3 +244,14 @@ function showCart() {
 $('#language').onclick = () => { arabic = !arabic; showCart(); };
 $('#action').onclick = () => { unlocked = !unlocked; showCart(); };
 showCart();
+
+$('#shopify').onclick = () => { $('#goal').value = 'store'; };
+$('#note').onsubmit = event => {
+  event.preventDefault();
+  const goal = $('#goal').value;
+  const topic = goal === 'store' ? 'improve my Shopify store' : cases[goal].topic;
+  const store = $('#store').value.trim();
+  const issue = $('#issue').value.trim();
+  const message = ['Hi Yosuff, I want to ' + topic + '.', store && 'Store: ' + store, issue].filter(Boolean).join('\n');
+  window.open('https://wa.me/201015119143?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+};

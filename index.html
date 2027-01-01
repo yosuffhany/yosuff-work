@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#ads">Skip to work</a>
@@ -47,7 +47,10 @@
 <main>
 <section id="ads" class="ads">
   <div class="wrap">
-    <small>01 / Paid media · Before &amp; after</small>
+    <div class="deck-head">
+      <small>01 / Campaign stories</small>
+      <div><span id="position"></span><button id="prev" aria-label="Previous case">←</button><button id="next" aria-label="Next case">→</button></div>
+    </div>
     <h2 class="visually-hidden">Campaign comparisons</h2>
     <div class="switch" role="group" aria-label="Choose a case study"></div>
     <article class="feature" id="story" aria-live="polite">
@@ -64,7 +67,7 @@
         <p id="caption"></p>
       </div>
     </article>
-    <div class="next"><a id="consult" target="_blank" rel="noopener" href="https://wa.me/201015119143">Discuss my ads ↗</a><a href="#demo">Try the Shopify demo ↓</a></div>
+    <div class="next"><a id="consult" href="#contact">Discuss my ads ↗</a><a href="#demo">Try the Shopify demo ↓</a></div>
     <h2 class="all">All seven cases</h2>
     <p class="how">Open a case for the strategy and evidence. Cases with one report show only that period. Each case covers the period shown.</p>
     <div class="columns"><span>Case</span><span>Spend (EGP)</span><span>Value (EGP)</span><span>ROAS</span></div>
@@ -95,7 +98,7 @@
       <div class="pics"><img class="desk" src="assets/dashboard.jpg" width="2200" height="1160" loading="lazy" alt="Dashboard with sample stores, each showing ad cost as a share of sales, spend, sales and orders"></div>
     </article>
   </div>
-  <div class="next"><a target="_blank" rel="noopener" href="https://wa.me/201015119143?text=Hi%20Yosuff%2C%20I%27d%20like%20to%20improve%20my%20Shopify%20store.%20My%20link%3A%20">Discuss my store ↗</a><a href="#cv">See my experience ↓</a></div>
+  <div class="next"><a id="shopify" href="#contact">Discuss my store ↗</a><a href="#cv">See my experience ↓</a></div>
 </section>
 
 <section id="cv" class="cv wrap">
@@ -113,15 +116,35 @@
 
 <footer id="contact">
   <div class="wrap">
-    <h2><a href="https://wa.me/201015119143" target="_blank" rel="noopener">Send me your store ↗</a></h2>
-    <p class="ask">Where are you getting stuck? Pick a topic and share your link. I’ll tell you what I’d check first.</p>
-    <div class="topics"><a target="_blank" rel="noopener" href="https://wa.me/201015119143?text=Hi%20Yosuff%2C%20can%20we%20review%20my%20ad%20spend%3F%20My%20store%3A%20">Review my ads ↗</a><a target="_blank" rel="noopener" href="https://wa.me/201015119143?text=Hi%20Yosuff%2C%20can%20we%20review%20my%20Shopify%20store%3F%20Here%20is%20the%20link%3A%20">Review my Shopify store ↗</a></div>
+    <div class="brief">
+      <div>
+        <small>04 / Get in touch</small>
+        <h2>What’s holding<br><em>you back?</em></h2>
+        <p class="ask">Tell me where you’re stuck. I’ll share the first thing I’d check in your ads or on your store.</p>
+      </div>
+      <form id="note">
+        <label for="goal">I want to</label>
+        <select id="goal">
+          <option value="fashion">Grow sales with Meta ads</option>
+          <option value="coffee">Lower my cost per conversion on Google</option>
+          <option value="jackets">Test product campaigns</option>
+          <option value="newstore">Launch my first ads</option>
+          <option value="store">Improve my Shopify store</option>
+        </select>
+        <label for="store">Store link or social handle (optional)</label>
+        <input id="store" maxlength="200" placeholder="yourstore.com or @yourstore" dir="auto">
+        <label for="issue">What’s happening? (optional)</label>
+        <textarea id="issue" rows="2" maxlength="500" placeholder="People add to cart but rarely check out." dir="auto"></textarea>
+        <button>Continue on WhatsApp ↗</button>
+        <p>Review your message in WhatsApp before sending.</p>
+      </form>
+    </div>
     <p class="ways"><a href="https://wa.me/201015119143" target="_blank" rel="noopener">WhatsApp +20 101 511 9143</a><a href="mailto:yosuffyahya05@gmail.com">yosuffyahya05@gmail.com</a></p>
     <p class="else">I'm also on <a href="https://www.instagram.com/yosuffspace" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.tiktok.com/@yosuffspace" target="_blank" rel="noopener">TikTok</a>, <a href="https://www.upwork.com/freelancers/~014fca879e8201c801" target="_blank" rel="noopener">Upwork</a>, <a href="https://mostaql.com/u/yosuff" target="_blank" rel="noopener">Mostaql</a> and <a href="https://khamsat.com/user/yosuff" target="_blank" rel="noopener">Khamsat</a>.</p>
     <a class="back" href="#top">Back to top ↑</a>
   </div>
 </footer>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close ×</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
