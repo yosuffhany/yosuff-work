@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Yosuff Hany, media buyer and Shopify developer</title>
 <meta name="description" content="Yosuff Hany runs Meta, TikTok and Google ads for online stores, and builds the stores on Shopify. Based in Egypt.">
-<meta name="theme-color" content="#c9cccb">
+<meta name="theme-color" content="#ff6a3d">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Yosuff Hany, media buyer and Shopify developer">
 <meta property="og:description" content="I run ads for online stores on Meta, TikTok and Google, and I build the stores on Shopify.">
@@ -17,8 +17,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=14">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="style.css?v=20">
+<script>
+// The opening plays once per visit, and never for people who ask for less motion.
+(root => {
+  root.classList.add('js');
+  let seen; try { seen = sessionStorage.getItem('opened'); } catch {}
+  if (seen || location.hash.length > 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.classList.add('opening');
+  setTimeout(() => root.classList.remove('opening', 'play'), 7000);
+})(document.documentElement);
+</script>
 </head>
 <body>
 <header class="top">
@@ -31,6 +40,15 @@
 <section id="need" class="step hero on">
   <div class="stage">
     <h1 tabindex="-1"><span>Yosuff</span> <span>Hany</span></h1>
+    <div class="reel" aria-hidden="true">
+      <p><b>+71%</b>more orders in a month</p>
+      <p><b>−22%</b>cost per conversion on Google</p>
+      <p><b>256</b>orders in the first 8 days</p>
+      <p><b>5.5×</b>the orders in a month</p>
+      <i></i>
+    </div>
+    <p class="num n1"><b data-to="71">+71%</b>more orders in a month</p>
+    <p class="num n2"><b data-to="5.5">5.5×</b>the orders in a month</p>
     <img class="me" src="assets/portrait.webp" width="1122" height="1402" fetchpriority="high" alt="Yosuff Hany smiling, in a black T-shirt">
     <p class="side l"><b>I run ads</b>on Meta, TikTok and Google</p>
     <p class="side r"><b>I build stores</b>on Shopify, in Arabic and English</p>
@@ -43,6 +61,13 @@
   </div>
 </section>
 
+<nav id="site" class="sitebar" data-next="See the full site" aria-label="Sections">
+  <a href="#results">Results</a>
+  <a href="#store">Stores</a>
+  <a href="#plan">How I work</a>
+  <a href="#send" class="cta">Message me</a>
+</nav>
+
 <section id="now" class="step ask-step">
   <h2 tabindex="-1">How is your store doing now?</h2>
   <div class="choices">
@@ -50,12 +75,6 @@
     <button data-stage="some"><b>A few orders</b>Some days sell, some days don't</button>
     <button data-stage="daily"><b>Orders every day</b>It works, and I want it to grow</button>
   </div>
-</section>
-
-<section id="plan" class="step" data-next="See my plan">
-  <h2 tabindex="-1"></h2>
-  <p class="intro"></p>
-  <ol></ol>
 </section>
 
 <section id="results" class="step" data-next="See it in real numbers">
@@ -113,6 +132,12 @@
   </div>
 </section>
 
+<section id="plan" class="step" data-next="See my plan">
+  <h2 tabindex="-1"></h2>
+  <p class="intro"></p>
+  <ol></ol>
+</section>
+
 <section id="together" class="step" data-next="How we'd work together">
   <h2 tabindex="-1">Who does what</h2>
   <div class="split">
@@ -153,6 +178,6 @@
   <button id="forward"></button>
 </div>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

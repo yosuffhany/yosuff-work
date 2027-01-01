@@ -312,16 +312,19 @@ const STAGES = {
   daily: {intro: 'You sell every day, so your own numbers tell us where to start.', said: 'I get orders every day.'}
 };
 const answers = {goal: null, stage: null};
-const pathFor = goal => ['need', 'now', 'plan', ...(goal !== 'ads' && goal ? ['store', 'results'] : ['results', 'store']), 'together', 'send'];
+const pathFor = goal => ['need', 'now', 'plan', ...(goal !== 'ads' && goal ? ['store', 'results'] : ['results', 'store']), 'together', 'send', 'site'];
 const caseFor = ({goal, stage}) => stage === 'new' ? 'newstore' : stage === 'some' ? 'jackets' : 'fashion';
 let current = 'need';
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function render(step, direction = 0) {
   const path = pathFor(answers.goal);
   if (!path.includes(step)) step = 'need';
   current = step;
-  document.querySelectorAll('.step').forEach(section => section.classList.toggle('on', section.id === step));
-  const goal = GOALS[answers.goal] || GOALS.ads;
+  document.querySelectorAll('.step').forEach(section => section.classList.toggle('on', step === 'site' ? section.id !== 'now' : section.id === step));
+  if (step === 'site' && $('#archive').hidden) $('.library').click();
+  $('#results .intro').textContent = (answers.stage ? 'This one is closest to your answers. ' : '') + 'Drag to see the others.';
+  const goal = GOALS[answers.goal] || (step === 'site' ? GOALS.both : GOALS.ads);
   $('#plan h2').textContent = goal.title;
   $('#plan .intro').textContent = STAGES[answers.stage]?.intro || 'This is where I start with most stores.';
   $('#plan ol').replaceChildren(...goal.plan.map(([title, text]) => {
@@ -335,19 +338,21 @@ function render(step, direction = 0) {
   $('.picked span').textContent = answers.goal ? goal.picked : '';
   const at = path.indexOf(step);
   const next = path[at + 1];
-  $('.bar').hidden = step === 'need';
-  $('#count').textContent = 'Step ' + at + ' of ' + (path.length - 1);
-  $('#progress').max = path.length - 1;
+  const total = path.length - 2;
+  $('.bar').hidden = step === 'need' || step === 'site';
+  $('#count').textContent = 'Step ' + at + ' of ' + total;
+  $('#progress').max = total;
   $('#progress').value = at;
-  $('#progress').setAttribute('aria-valuetext', 'Step ' + at + ' of ' + (path.length - 1));
+  $('#progress').setAttribute('aria-valuetext', $('#count').textContent);
   // The question is answered by its own buttons, and the last screen by the form.
   $('#forward').hidden = !next || (step === 'now' && !answers.stage);
   if (next) $('#forward').textContent = $('#' + next).dataset.next;
   document.body.dataset.at = step;
   scrollTo({top: 0, behavior: 'instant'});
   if (!direction) return;
-  $('#' + step + ' [tabindex="-1"]').focus({preventScroll: true});
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const shown = step === 'site' ? 'need' : step;
+  $('#' + shown + ' [tabindex="-1"]').focus({preventScroll: true});
+  if (step !== 'site' && !calm()) {
     $('#' + step).animate([{opacity: 0, transform: 'translateX(' + direction * 48 + 'px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.75,.25,1)'});
   }
 }
@@ -370,10 +375,24 @@ document.querySelectorAll('[data-stage]').forEach(button => button.onclick = () 
 });
 $('#forward').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) + 1]);
 $('#back').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
-document.querySelectorAll('a[href="#need"], a[href="#send"]').forEach(link => link.onclick = event => {
+document.querySelectorAll('.top a, .picked a').forEach(link => link.onclick = event => {
   event.preventDefault();
-  go(link.hash.slice(1));
+  if (current === 'site' && link.matches('.logo')) scrollTo({top: 0, behavior: calm() ? 'instant' : 'smooth'});
+  else go(link.hash.slice(1));
 });
+// The full site: every section on one page, with a bar that stays at the top.
+const links = [...document.querySelectorAll('.sitebar a')];
+links.forEach(link => link.onclick = event => {
+  event.preventDefault();
+  const section = $(link.hash);
+  section.scrollIntoView({behavior: calm() ? 'instant' : 'smooth'});
+  section.querySelector('[tabindex="-1"]').focus({preventScroll: true});
+});
+addEventListener('scroll', () => {
+  if (current !== 'site') return;
+  const passed = links.filter(link => $(link.hash).getBoundingClientRect().top < innerHeight / 2).pop();
+  links.forEach(link => link === passed ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'));
+}, {passive: true});
 addEventListener('popstate', event => {
   const path = pathFor(answers.goal);
   const step = event.state?.step || location.hash.slice(1) || 'need';
@@ -390,8 +409,39 @@ $('#note').onsubmit = event => {
   const store = $('#store-link').value.trim();
   const issue = $('#issue').value.trim();
   const message = [
-    answers.goal ? 'Hi Yosuff, I want to ' + GOALS[answers.goal].said + '.' : 'Hi Yosuff, I want to talk about my store.',
+    'Hi Yosuff, I want to ' + (answers.goal ? GOALS[answers.goal].said : 'talk about my store') + '.',
     answers.stage && STAGES[answers.stage].said, store && 'Store: ' + store, issue
   ].filter(Boolean).join('\n');
   window.open('https://wa.me/201015119143?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
 };
+
+/* ---- The opening: results flash behind the portrait, then the name opens around it ---- */
+(async () => {
+  const root = document.documentElement;
+  const count = () => document.querySelectorAll('.num b').forEach(node => {
+    const [before, after] = node.textContent.split(/[\d.]+/), to = +node.dataset.to, places = to % 1 ? 1 : 0, start = performance.now();
+    const tick = now => {
+      const part = Math.min(1, (now - start) / 900);
+      node.textContent = before + (to * (1 - (1 - part) ** 3)).toFixed(places) + after;
+      if (part < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  if (!root.classList.contains('opening')) return;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    try { sessionStorage.setItem('opened', '1'); } catch {}
+    root.classList.remove('opening', 'play');
+    root.classList.add('opened');
+    setTimeout(() => root.classList.remove('opened'), 2500);
+    count();
+  };
+  addEventListener('pointerdown', finish, {once: true});
+  addEventListener('keydown', finish, {once: true});
+  addEventListener('popstate', finish, {once: true});
+  await Promise.race([Promise.all([$('.me').decode(), document.fonts.ready]).catch(() => {}), new Promise(ok => setTimeout(ok, 3500))]);
+  root.classList.add('play');
+  setTimeout(finish, 2700);
+})();
