@@ -16,88 +16,84 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/sofia.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="preload" href="assets/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=14">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<a class="skip" href="#ads">Skip to work</a>
+<header class="top">
+  <a class="logo" href="#need" aria-label="Yosuff Hany, start again">YH</a>
+  <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+  <a href="#send" class="talk">Message me</a>
+</header>
 
-<header id="top" class="hero">
-  <nav aria-label="Main">
-    <a class="logo" href="#top" aria-label="Yosuff Hany, top of page">YH</a>
-    <div id="links"><a href="#do">What I do</a><a href="#ads">Ad results</a><a href="#sites">Stores</a><a href="#cv">About</a></div>
-    <button id="theme" type="button" aria-pressed="false">Dark</button>
-    <a href="#contact" class="talk">Message me</a>
-    <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
-  </nav>
+<main>
+<section id="need" class="step hero on">
   <div class="stage">
-    <h1><span>Yosuff</span> <span>Hany</span></h1>
-    <img class="me" src="assets/yosuff-cut.webp" width="1248" height="1560" fetchpriority="high" alt="Yosuff Hany smiling, in a black T-shirt with a backpack">
+    <h1 tabindex="-1"><span>Yosuff</span> <span>Hany</span></h1>
+    <img class="me" src="assets/portrait.webp" width="1122" height="1402" fetchpriority="high" alt="Yosuff Hany smiling, in a black T-shirt">
     <p class="side l"><b>I run ads</b>on Meta, TikTok and Google</p>
     <p class="side r"><b>I build stores</b>on Shopify, in Arabic and English</p>
   </div>
   <div class="journey">
     <p>What do you need?</p>
-    <a href="#ads" data-goal="fashion">More orders</a>
-    <a href="#ads" data-goal="coffee">Cheaper ads</a>
-    <a href="#sites">A better store</a>
-  </div>
-</header>
-
-<main>
-<section id="do" class="do wrap">
-  <h2>I bring people to your store, and fix what stops them buying.</h2>
-  <ol>
-    <li><h3>You send me your store</h3><p>I look at the ads and the pages they open, then tell you the first thing I'd fix.</p></li>
-    <li><h3>We agree on a target</h3><p>I ask about your margins, delivery costs and returns, so the target leaves you a profit.</p></li>
-    <li><h3>I run it and report</h3><p>I launch the ads, build the pages, move budget to what sells and show you the orders.</p></li>
-  </ol>
-  <div class="split">
-    <div><h3>My part</h3><p>Ad plan and budget, ad copy, what to film, campaign setup, tracking, product pages, offers and small Shopify apps.</p></div>
-    <div><h3>Your part</h3><p>Stock, delivery, customer replies, and filming the product. I don't promise a number before I've seen your account.</p></div>
+    <button data-goal="ads">Create ads</button>
+    <button data-goal="store">Build a store</button>
+    <button data-goal="both">Both</button>
   </div>
 </section>
 
-<section id="ads" class="ads">
-  <div class="wrap">
-    <div class="head">
-      <div><h2>What changed when I ran the ads</h2>
-      <p class="intro">Four stores, before and after. Drag the cards or use the arrows.</p></div>
-      <div class="arrows"><button id="prev" aria-label="Previous store">‹</button><button id="next" aria-label="Next store">›</button></div>
-    </div>
-    <div class="switch" role="group" aria-label="Choose a store"></div>
-    <article class="feature" id="story" aria-live="polite">
-      <div class="narrative">
-        <h3></h3>
-        <p id="decision"></p>
-        <button class="proof">See the screenshot</button>
-        <a id="consult" href="#contact">I want this for my store</a>
-      </div>
-      <div class="receipt">
-        <table class="snapshot"></table>
-        <button id="numbers" aria-controls="breakdown" aria-expanded="false"></button>
-        <div id="breakdown" hidden>
-          <table class="months"></table>
-          <p id="tradeoff"></p>
-          <p id="caption"></p>
-        </div>
-      </div>
-    </article>
-    <button class="library" aria-expanded="false" aria-controls="archive">All seven results <span>+</span></button>
-    <div id="archive" hidden>
-      <div class="columns"><span>Store</span><span>Ad spend, EGP</span><span>Sales, EGP</span><span>Sales per 1 EGP</span></div>
-      <div id="results"></div>
-    </div>
-    <p class="note">Sales are what Meta and Google credit to the ads, before cancellations and returns. They are not profit. I keep client names private.</p>
+<section id="now" class="step ask-step">
+  <h2 tabindex="-1">How is your store doing now?</h2>
+  <div class="choices">
+    <button data-stage="new"><b>Not selling yet</b>The store is new, or still an idea</button>
+    <button data-stage="some"><b>A few orders</b>Some days sell, some days don't</button>
+    <button data-stage="daily"><b>Orders every day</b>It works, and I want it to grow</button>
   </div>
 </section>
 
-<section id="sites" class="work wrap">
-  <h2>What I build on Shopify</h2>
-  <p class="intro">This is one gift offer, seen by the shopper and by the store owner, and the dashboard my team uses.</p>
-  <div class="tiles">
-    <article class="tile demo" id="demo">
-      <div><h3>The shopper sees a reason to add one more thing</h3><p>Try it. Add an item and the gift unlocks. It works in Arabic too.</p></div>
+<section id="plan" class="step" data-next="See my plan">
+  <h2 tabindex="-1"></h2>
+  <p class="intro"></p>
+  <ol></ol>
+</section>
+
+<section id="results" class="step" data-next="See it in real numbers">
+  <div class="head">
+    <div><h2 tabindex="-1">What changed when I ran the ads</h2>
+    <p class="intro">This one is closest to your answers. Drag to see the others.</p></div>
+    <div class="arrows"><button id="prev" aria-label="Previous store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="Next store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="switch" role="group" aria-label="Choose a store"></div>
+  <article class="feature" id="story" aria-live="polite">
+    <div class="narrative">
+      <h3></h3>
+      <p id="decision"></p>
+      <button class="proof">See the screenshot</button>
+    </div>
+    <div class="receipt">
+      <table class="snapshot"></table>
+      <button id="numbers" aria-controls="breakdown" aria-expanded="false"></button>
+      <div id="breakdown" hidden>
+        <table class="months"></table>
+        <p id="tradeoff"></p>
+        <p id="caption"></p>
+      </div>
+    </div>
+  </article>
+  <button class="library" aria-expanded="false" aria-controls="archive">All seven results <span>+</span></button>
+  <div id="archive" hidden>
+    <div class="columns"><span>Store</span><span>Ad spend, EGP</span><span>Sales, EGP</span><span>Sales per 1 EGP</span></div>
+    <div id="results-list"></div>
+  </div>
+  <p class="note">Sales are what Meta and Google credit to the ads, before cancellations and returns. They are not profit. I keep client names private.</p>
+</section>
+
+<section id="store" class="step" data-next="See what I build">
+  <h2 tabindex="-1">Ads bring people in.<br>The store sells.</h2>
+  <div class="stack">
+    <article class="sheet offer">
+      <div><h3>A gift that makes people add one more item</h3><p>I built this offer on Shopify. Be the shopper and try it.</p></div>
       <div class="cart">
         <button id="language" lang="ar">العربية</button>
         <div id="sample" aria-live="polite">
@@ -106,61 +102,57 @@
         </div>
       </div>
     </article>
-    <article class="tile app" id="owner">
-      <div><h3>The owner changes it without a developer</h3><p>I built the app behind it. Gifts, bundles and messages are edited in both languages, with a preview before anything goes live.</p></div>
-      <div class="pics"><img class="desk" src="assets/app.jpg" width="2000" height="1020" loading="lazy" alt="Arabic and English gift settings beside a preview of the popup"></div>
+    <article class="sheet app">
+      <div><h3>You change it without a developer</h3><p>I built the app behind the offer. You edit the gifts and messages in Arabic and English, and see a preview first.</p></div>
+      <div class="pics"><img class="desk" src="assets/app.jpg" width="2000" height="1020" alt="Arabic and English gift settings beside a preview of the popup"></div>
     </article>
-    <article class="tile board">
-      <div><h3>My team watches 70+ stores on one screen</h3><p>Ad spend, sales and stock in one place. A Slack bot answers the same questions. The stores in the picture are samples.</p></div>
-      <div class="pics"><img class="desk" src="assets/dashboard.jpg" width="2200" height="1160" loading="lazy" alt="Dashboard with sample stores, each showing ad cost as a share of sales, spend, sales and orders"></div>
+    <article class="sheet board">
+      <div><h3>The numbers are checked every day</h3><p>My team tracks ad spend, sales and stock for 70+ stores on this screen. The stores in the picture are samples.</p></div>
+      <div class="pics"><img class="desk" src="assets/dashboard.jpg" width="2200" height="1160" alt="Dashboard with sample stores, each showing ad cost as a share of sales, spend, sales and orders"></div>
     </article>
   </div>
 </section>
 
-<section id="cv" class="cv wrap">
-  <div class="stay">
-    <h2>About me</h2>
-    <p class="tools">I'm Yosuff, a media buyer and Shopify developer in Egypt. Hire me for the ads, the store or both.</p>
-    <p class="tools">I speak Arabic natively and intermediate English.</p>
+<section id="together" class="step" data-next="How we'd work together">
+  <h2 tabindex="-1">Who does what</h2>
+  <div class="split">
+    <div><h3>I do</h3><ul><li>The ad plan and the budget</li><li>Ad copy, and what to film</li><li>Campaigns and tracking</li><li>Product pages and offers</li><li>A report of what sold</li></ul></div>
+    <div><h3>You do</h3><ul><li>Stock and delivery</li><li>Replies to customers</li><li>Filming the product</li><li>Your real costs, so the target leaves you a profit</li></ul></div>
   </div>
-  <div class="jobs">
-    <article><h3>Media buyer</h3><p class="when">2 years of experience</p><p>Sales campaigns on Meta, TikTok and Google for fashion, beauty, kids, home and food stores. I write the ad copy, brief the people filming and report what sold.</p></article>
-    <article><h3>Shopify developer</h3><p class="when">Since mid-2026</p><p>Full stores in Arabic and English, theme changes in Liquid, product pages, and Meta and TikTok tracking that I test before launch.</p></article>
-    <article><h3>Creator, @yosuffspace</h3><p class="when">2026</p><p>Short videos on AI and automation in Egyptian Arabic. The most watched passed 47 thousand views.</p></article>
+  <div class="facts">
+    <p><b>2 years running ads</b>Fashion, beauty, kids, home and food stores.</p>
+    <p><b>Shopify since mid-2026</b>Full stores, theme changes, product pages and tracking.</p>
+    <p><b>@yosuffspace</b>I make short videos on AI and automation. The most watched passed 47 thousand views.</p>
   </div>
+</section>
+
+<section id="send" class="step" data-next="Let's talk">
+  <div class="brief">
+    <div>
+      <h2 tabindex="-1">Let's talk</h2>
+      <p class="ask">Tell me about your store. I'll reply with what I'd do first, and why.</p>
+      <p class="picked" hidden><span></span> <a href="#need">Change</a></p>
+    </div>
+    <form id="note">
+      <label for="store-link">Store link or Instagram (optional)</label>
+      <input id="store-link" maxlength="200" placeholder="yourstore.com or @yourstore" dir="auto">
+      <label for="issue">What's bothering you most? (optional)</label>
+      <textarea id="issue" rows="3" maxlength="500" placeholder="People add to cart but rarely check out." dir="auto"></textarea>
+      <button>Continue on WhatsApp</button>
+      <p>WhatsApp opens with your message ready. Nothing is sent until you press send.</p>
+    </form>
+  </div>
+  <p class="ways"><a href="https://wa.me/201015119143" target="_blank" rel="noopener">WhatsApp +20 101 511 9143</a><a href="mailto:yosuffyahya05@gmail.com">yosuffyahya05@gmail.com</a></p>
+  <p class="else">I'm also on <a href="https://www.instagram.com/yosuffspace" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.tiktok.com/@yosuffspace" target="_blank" rel="noopener">TikTok</a>, <a href="https://www.upwork.com/freelancers/~014fca879e8201c801" target="_blank" rel="noopener">Upwork</a>, <a href="https://mostaql.com/u/yosuff" target="_blank" rel="noopener">Mostaql</a> and <a href="https://khamsat.com/user/yosuff" target="_blank" rel="noopener">Khamsat</a>.</p>
 </section>
 </main>
 
-<footer id="contact">
-  <div class="wrap">
-    <div class="brief">
-      <div>
-        <h2>Send me your store</h2>
-        <p class="ask">Tell me what you want to improve. I’ll reply with the first thing I’d check and why.</p>
-      </div>
-      <form id="note">
-        <label for="goal">I want to</label>
-        <select id="goal">
-          <option value="fashion">Grow sales with Meta ads</option>
-          <option value="coffee">Lower my cost per conversion on Google</option>
-          <option value="jackets">Test product campaigns</option>
-          <option value="newstore">Launch my first ads</option>
-          <option value="store">Improve my Shopify store</option>
-        </select>
-        <label for="store">Store link or social handle (optional)</label>
-        <input id="store" maxlength="200" placeholder="yourstore.com or @yourstore" dir="auto">
-        <label for="issue">What’s happening? (optional)</label>
-        <textarea id="issue" rows="2" maxlength="500" placeholder="People add to cart but rarely check out." dir="auto"></textarea>
-        <button>Continue on WhatsApp</button>
-        <p>WhatsApp opens with your message. Nothing is sent until you press send.</p>
-      </form>
-    </div>
-    <p class="ways"><a href="https://wa.me/201015119143" target="_blank" rel="noopener">WhatsApp +20 101 511 9143</a><a href="mailto:yosuffyahya05@gmail.com">yosuffyahya05@gmail.com</a></p>
-    <p class="else">I'm also on <a href="https://www.instagram.com/yosuffspace" target="_blank" rel="noopener">Instagram</a>, <a href="https://www.tiktok.com/@yosuffspace" target="_blank" rel="noopener">TikTok</a>, <a href="https://www.upwork.com/freelancers/~014fca879e8201c801" target="_blank" rel="noopener">Upwork</a>, <a href="https://mostaql.com/u/yosuff" target="_blank" rel="noopener">Mostaql</a> and <a href="https://khamsat.com/user/yosuff" target="_blank" rel="noopener">Khamsat</a>.</p>
-    <a class="back" href="#top">Back to top</a>
-  </div>
-</footer>
+<div class="bar" hidden>
+  <button id="back">Back</button>
+  <div class="track"><span id="count"></span><progress id="progress" aria-label="Your progress"></progress></div>
+  <button id="forward"></button>
+</div>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

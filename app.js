@@ -48,13 +48,13 @@ RESULTS.sort((a, b) => b.x - a.x).forEach((r, i) => {
   if (r.conversions) words.append(el('p', 'Original screenshot predates the latest report by two attributed conversions.', {className:'from'}));
   const key = r.proof.replace('proof-', '');
   if (['fashion','coffee','jackets','newstore'].includes(key)) {
-    const link = el('a', 'See before and after', {href:'#ads', className:'compare'});
-    link.dataset.goal = key;
+    const link = el('button', 'See before and after', {type:'button', className:'compare'});
+    link.onclick = () => { showStory(key); $('.switch').scrollIntoView({block:'center'}); };
     words.append(link);
   }
   row.id = r.proof;
   row.append(head, body);
-  $('#results').append(row);
+  $('#results-list').append(row);
 });
 
 const big = $('#big');
@@ -81,20 +81,6 @@ zoom.onclick = () => toggleZoom(!preview.parentElement.matches('.large'));
 $('#close').onclick = () => big.close();
 big.onclick = event => { if (event.target === big) big.close(); };
 
-const menu = $('#menu');
-function setMenu(open) {
-  menu.setAttribute('aria-expanded', String(open));
-  if (open) $('#links a').focus();
-  menu.textContent = open ? 'Close' : 'Menu';
-}
-menu.onclick = () => setMenu(menu.getAttribute('aria-expanded') !== 'true');
-document.addEventListener('click', event => { if (event.target !== menu) setMenu(false); });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-    setMenu(false);
-    menu.focus();
-  }
-});
 // Periods contain spend, attributed value and the platform's purchase or conversion count.
 const cases = {
   fashion: {
@@ -103,7 +89,7 @@ const cases = {
     tradeoff: 'From October to November, spend rose 65.9% and cost per purchase fell 2.9%. In December, spend fell 59.0% and attributed sales fell 75.5%.',
     months: [[80242.84,790954.11,818],[133129.84,1337868,1397],[54536.56,327172,350]],
     note: 'The screenshot shows November. Meta attributes purchases to ads using the settings of each ad set.',
-    more: 'December was lower. See every month', topic: 'grow sales with Meta ads'
+    more: 'December was lower. See every month'
   },
   coffee: {
     label: 'Coffee', title: 'Each conversion cost 22% less',
@@ -111,7 +97,7 @@ const cases = {
     tradeoff: 'November value rose 66.7% on 9.3% more spend. In December, spend fell 11.3% and value slipped 3.0%, while conversions rose 13.1%.',
     months: [[81491.62,1822331.91,1010.73],[89100.83,3038362.18,1417.25],[79019.09,2948630.92,1603.55]],
     note: 'Google can split credit across clicks. The refreshed December report includes two more conversions and 709 EGP more value than the screenshot.',
-    more: 'See every month', topic: 'lower my cost per conversion on Google'
+    more: 'See every month'
   },
   jackets: {
     label: 'Outerwear', title: 'From 78 orders to 432 in a month',
@@ -119,7 +105,7 @@ const cases = {
     tradeoff: 'November spend grew 307.5% from October and purchase value grew 443.2%. December spend rose another 3.8%, but purchases fell 17.1% and cost per purchase rose to 193.49 EGP.',
     months: [[16382.13,87630,78],[66757.15,476020,432],[69271.05,412970,358]],
     note: 'The screenshot shows December. The latest spend total is 0.14 EGP above the screenshot.',
-    more: 'December cost more per order. See every month', topic: 'test product campaigns'
+    more: 'December cost more per order. See every month'
   },
   newstore: {
     label: 'New store', title: '256 orders in the first eight days',
@@ -127,7 +113,7 @@ const cases = {
     tradeoff: 'The second four days brought 38 more purchases on 9.6% more spend. This was a first launch, so there was no previous month of advertising to compare.',
     periods: ['24–27','28–31'], months: [[7515.38,59500,109],[8234.18,84830,147]],
     note: 'Two equal four-day windows in December. The screenshot covers all eight days.',
-    more: 'About these dates', topic: 'launch my first ads'
+    more: 'About these dates'
   }
 };
 const format = (n, places = 0) => n.toLocaleString('en-US', {minimumFractionDigits:places, maximumFractionDigits:places});
@@ -187,7 +173,6 @@ function showStory(key) {
   $('#tradeoff').textContent = entry.tradeoff;
   $('#caption').textContent = entry.note + (google ? ' Account time (GMT+2).' : ' Cairo time.');
   $('.proof').onclick = () => $('#proof-' + key + ' .shot').click();
-  $('#consult').onclick = () => { $('#goal').value = key; };
 }
 for (const [key, entry] of Object.entries(cases)) {
   const tab = el('button');
@@ -198,6 +183,19 @@ for (const [key, entry] of Object.entries(cases)) {
     newstore:['256', 'orders in the first 8 days']
   }[key];
   tab.append(el('span',entry.label),el('strong',result),el('span',context));
+  const google = key === 'coffee';
+  const last = google || entry.periods ? entry.months.length - 1 : 1;
+  const names = entry.periods || ['Oct', 'Nov', 'Dec'];
+  const values = [last - 1, last].map(i => google ? entry.months[i][0] / entry.months[i][2] : entry.months[i][2]);
+  const bars = el('span', '', {className: 'bars'});
+  bars.setAttribute('aria-hidden', 'true');
+  values.forEach((value, i) => {
+    const bar = el('i');
+    bar.style.setProperty('--h', value / Math.max(...values));
+    bar.append(el('b', format(value, google ? 1 : 0)), el('u'), el('em', names[last - 1 + i]));
+    bars.append(bar);
+  });
+  tab.append(bars);
   tab.dataset.key = key;
   tab.setAttribute('aria-controls','story');
   tab.onclick = () => showStory(key);
@@ -217,15 +215,10 @@ $('.library').onclick = event => {
   event.currentTarget.setAttribute('aria-expanded',String(open));
   $('.library span').textContent = open ? '−' : '+';
 };
-showStory('fashion');
-document.querySelectorAll('[data-goal]').forEach(link => {
-  link.onclick = () => { showStory(link.dataset.goal); $('#goal').value = link.dataset.goal; };
-});
 const theme = $('#theme');
 function setTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
   theme.setAttribute('aria-pressed',String(dark));
-  theme.textContent = dark ? 'Light' : 'Dark';
 }
 try { setTheme(localStorage.getItem('theme') === 'dark'); } catch { setTheme(false); }
 theme.onclick = () => {
@@ -243,7 +236,7 @@ function showCart() {
   $('#language').textContent = arabic ? 'English' : 'العربية';
   $('#language').lang = arabic ? 'en' : 'ar';
   $('#total').textContent = arabic ? 'إجمالي السلة ' + amount + ' جنيه' : 'Cart total ' + egp(amount);
-  $('progress').value = amount;
+  $('.cart progress').value = amount;
   $('#offer').textContent = arabic
     ? (unlocked ? 'مبروك، ليك هدية مع طلبك!' : 'فاضل 250 جنيه على هديتك')
     : (unlocked ? 'You earned a gift with your order!' : 'Spend 250 EGP more to unlock a gift.');
@@ -254,17 +247,6 @@ function showCart() {
 $('#language').onclick = () => { arabic = !arabic; showCart(); };
 $('#action').onclick = () => { unlocked = !unlocked; showCart(); };
 showCart();
-
-document.querySelectorAll('a[href="#sites"]').forEach(link => link.onclick = () => { $('#goal').value = 'store'; });
-$('#note').onsubmit = event => {
-  event.preventDefault();
-  const goal = $('#goal').value;
-  const topic = goal === 'store' ? 'improve my Shopify store' : cases[goal].topic;
-  const store = $('#store').value.trim();
-  const issue = $('#issue').value.trim();
-  const message = ['Hi Yosuff, I want to ' + topic + '.', store && 'Store: ' + store, issue].filter(Boolean).join('\n');
-  window.open('https://wa.me/201015119143?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
-};
 
 // The gallery leaves vertical scrolling to the browser.
 const deck = $('.switch');
@@ -302,25 +284,114 @@ deck.onkeydown = e => {
   deck.querySelector('[aria-pressed=true]').focus({preventScroll:true});
 };
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const hero = $('.hero');
-const projects = [...document.querySelectorAll('.tile')];
-let frame;
-function renderScroll() {
-  frame = null;
-  const height = innerHeight;
-  const shift = reduced.matches ? 0 : Math.min(scrollY,hero.offsetHeight);
-  hero.style.setProperty('--shift',shift+'px');
-  for (const [i,project] of projects.entries()) {
-    const next = projects[i+1];
-    const amount = !next || reduced.matches ? 0 : Math.max(0,Math.min(1,1-(next.getBoundingClientRect().top-60)/project.offsetHeight));
-    project.style.setProperty('--overlap',amount);
-    project.classList.toggle('pin',!reduced.matches && project.offsetHeight < height-96);
+
+/* ---- The guided path: one screen at a time, shaped by two answers ---- */
+const GOALS = {
+  ads: {
+    title: "How I'd run your ads", said: 'create ads for my store', picked: 'You want ads for your store.',
+    plan: [['Find what already sells', 'I check your products, past orders and old ads, then choose what gets the first budget.'],
+      ['Create and test the ads', 'Photos, studio videos and clips that look like customer reviews, on Meta, TikTok or Google.'],
+      ['Put the money on the winners', 'The ads that bring orders get more budget. The rest stop.']]
+  },
+  store: {
+    title: "How I'd build your store", said: 'build a store', picked: 'You want a store.',
+    plan: [['Start from what you have', 'Your products, your photos and your current store if there is one. I try it on a phone, like a customer.'],
+      ['Build it on Shopify', 'Product pages, offers and small apps, in Arabic and English.'],
+      ['Test it before launch', 'I place test orders and check the tracking, so the first visitors count.']]
+  },
+  both: {
+    title: "How I'd build the store and run the ads", said: 'build a store and create ads for it', picked: 'You want a store and the ads for it.',
+    plan: [['Get the store ready', 'Product pages, offers and tracking on Shopify, tested with real steps from ad to checkout.'],
+      ['Create and test the ads', 'Photos, studio videos and clips that look like customer reviews, each opening the right page.'],
+      ['Improve both together', 'Winning ads get more budget. If people click and leave, I fix the page first.']]
+  }
+};
+const STAGES = {
+  new: {intro: "You're starting fresh, so the first days are for learning which product people want.", said: 'My store is not selling yet.'},
+  some: {intro: 'You already have a few orders, so I start from what those people bought.', said: 'I get a few orders.'},
+  daily: {intro: 'You sell every day, so your own numbers tell us where to start.', said: 'I get orders every day.'}
+};
+const answers = {goal: null, stage: null};
+const pathFor = goal => ['need', 'now', 'plan', ...(goal !== 'ads' && goal ? ['store', 'results'] : ['results', 'store']), 'together', 'send'];
+const caseFor = ({goal, stage}) => stage === 'new' ? 'newstore' : stage === 'some' ? 'jackets' : 'fashion';
+let current = 'need';
+
+function render(step, direction = 0) {
+  const path = pathFor(answers.goal);
+  if (!path.includes(step)) step = 'need';
+  current = step;
+  document.querySelectorAll('.step').forEach(section => section.classList.toggle('on', section.id === step));
+  const goal = GOALS[answers.goal] || GOALS.ads;
+  $('#plan h2').textContent = goal.title;
+  $('#plan .intro').textContent = STAGES[answers.stage]?.intro || 'This is where I start with most stores.';
+  $('#plan ol').replaceChildren(...goal.plan.map(([title, text]) => {
+    const item = el('li');
+    item.append(el('h3', title), el('p', text));
+    return item;
+  }));
+  document.querySelectorAll('[data-goal]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.goal === answers.goal)));
+  document.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stage === answers.stage)));
+  $('.picked').hidden = !answers.goal;
+  $('.picked span').textContent = answers.goal ? goal.picked : '';
+  const at = path.indexOf(step);
+  const next = path[at + 1];
+  $('.bar').hidden = step === 'need';
+  $('#count').textContent = 'Step ' + at + ' of ' + (path.length - 1);
+  $('#progress').max = path.length - 1;
+  $('#progress').value = at;
+  $('#progress').setAttribute('aria-valuetext', 'Step ' + at + ' of ' + (path.length - 1));
+  // The question is answered by its own buttons, and the last screen by the form.
+  $('#forward').hidden = !next || (step === 'now' && !answers.stage);
+  if (next) $('#forward').textContent = $('#' + next).dataset.next;
+  document.body.dataset.at = step;
+  scrollTo({top: 0, behavior: 'instant'});
+  if (!direction) return;
+  $('#' + step + ' [tabindex="-1"]').focus({preventScroll: true});
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('#' + step).animate([{opacity: 0, transform: 'translateX(' + direction * 48 + 'px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.75,.25,1)'});
   }
 }
-function queueRender() { if (!frame) frame=requestAnimationFrame(renderScroll); }
-addEventListener('scroll',queueRender,{passive:true});
-addEventListener('resize',queueRender);
-reduced.addEventListener('change',queueRender);
-new ResizeObserver(queueRender).observe(document.body);
-renderScroll();
+function go(step) {
+  const path = pathFor(answers.goal);
+  const direction = path.indexOf(step) < path.indexOf(current) ? -1 : 1;
+  history.replaceState({...answers, step: current}, '', '#' + current);
+  history.pushState({...answers, step}, '', '#' + step);
+  render(step, direction);
+}
+document.querySelectorAll('[data-goal]').forEach(button => button.onclick = () => {
+  answers.goal = button.dataset.goal;
+  if (answers.stage) showStory(caseFor(answers));
+  go('now');
+});
+document.querySelectorAll('[data-stage]').forEach(button => button.onclick = () => {
+  answers.stage = button.dataset.stage;
+  showStory(caseFor(answers));
+  go('plan');
+});
+$('#forward').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) + 1]);
+$('#back').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
+document.querySelectorAll('a[href="#need"], a[href="#send"]').forEach(link => link.onclick = event => {
+  event.preventDefault();
+  go(link.hash.slice(1));
+});
+addEventListener('popstate', event => {
+  const path = pathFor(answers.goal);
+  const step = event.state?.step || location.hash.slice(1) || 'need';
+  const direction = path.indexOf(step) < path.indexOf(current) ? -1 : 1;
+  if (event.state) { answers.goal = event.state.goal; answers.stage = event.state.stage; }
+  render(step, direction);
+});
+if (history.state) { answers.goal = history.state.goal || null; answers.stage = history.state.stage || null; }
+showStory(caseFor(answers));
+render(location.hash.slice(1) || 'need');
+
+$('#note').onsubmit = event => {
+  event.preventDefault();
+  const store = $('#store-link').value.trim();
+  const issue = $('#issue').value.trim();
+  const message = [
+    answers.goal ? 'Hi Yosuff, I want to ' + GOALS[answers.goal].said + '.' : 'Hi Yosuff, I want to talk about my store.',
+    answers.stage && STAGES[answers.stage].said, store && 'Store: ' + store, issue
+  ].filter(Boolean).join('\n');
+  window.open('https://wa.me/201015119143?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+};
