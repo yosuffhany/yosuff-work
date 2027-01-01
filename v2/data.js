@@ -51,3 +51,40 @@ const cases = {
     more: 'About these dates'
   }
 };
+
+// The first 30 days for each need and stage.
+const MONTH = {
+  ads: {
+    new: [['Make sure the store can sell', 'I place a test order on a phone and check the tracking. We choose two or three products to start with.'],
+      ['Test small, with different ads', 'A small budget on different photos and videos, to learn which product and which message bring orders.'],
+      ['Keep what sold', 'The budget moves to the ads that brought orders. If nothing sold, we change the offer or the page before spending more.']],
+    some: [['Look at who already buys', 'Your past orders and old ads show the product, price and offer that worked.'],
+      ['Make new ads for that product', 'Several videos and photos for your best seller, each with a different reason to buy.'],
+      ['Raise the budget in steps', 'Only on ads where the cost of an order still leaves you a profit.']],
+    daily: [['Find the wasted money', 'I compare the cost of an order with your profit, product by product and ad by ad.'],
+      ['Move it, and test new ads', 'Ads above your limit stop. New videos run against your best ones.'],
+      ['Grow and watch the profit', 'The budget goes up in steps, and I check the cost of an order every day.']]
+  },
+  store: {
+    new: [['Decide what goes first', 'Products, prices, photos and delivery. I plan the pages around how people buy on a phone.'],
+      ['Build it on Shopify', 'Home, product pages, cart and offers, in Arabic and English.'],
+      ['Test it, then open', 'I place test orders and check the tracking. Then I fix what the first visitors struggle with.']],
+    some: [['Find where people leave', 'I go through your store on a phone, from the product to the last step, and list what stops a buyer.'],
+      ['Fix the product pages', 'Clearer photos, price, delivery and sizes, starting with your best seller.'],
+      ['Add one good offer', 'A bundle or a gift that makes the order bigger. We compare before and after.']],
+    daily: [['Protect what works', 'I write down your numbers today, and work on a copy so your live store keeps selling.'],
+      ['Make each order bigger', 'Bundles, gifts and quicker product pages, built around what people buy together.'],
+      ['Publish and compare', 'The changes go live one at a time, so we know which one helped.']]
+  },
+  both: {
+    new: [['Build the pages that sell', 'Product pages, cart and tracking for your first products, before spending on ads.'],
+      ['Open with a small test', 'A few ads on a small budget, each opening its own product page.'],
+      ['Fix the weaker side', 'If people do not click, I change the ads. If they click and leave, I change the page.']],
+    some: [['See where orders are lost', 'I check your ads and your store together, from the first click to the last step.'],
+      ['Fix the page, renew the ads', 'Your best seller gets a better page and new videos at the same time.'],
+      ['Put more behind it', 'More budget for the ads that sell, and an offer that makes the order bigger.']],
+    daily: [['Set your limit', 'We work out what you can pay for an order, then check every product and ad against it.'],
+      ['Test on both sides', 'New videos against your best ones, and a bundle or gift in the cart.'],
+      ['Grow in steps', 'The budget goes up while the cost of an order stays under your limit.']]
+  }
+};

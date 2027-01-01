@@ -6,13 +6,6 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smooth = calm ? 'instant' : 'smooth';
 
 
-/* ---- Two halves: the one you choose grows ---- */
-const halves = $$('.half');
-halves.forEach(half => half.firstElementChild.onclick = () => halves.forEach(h => {
-  h.classList.toggle('on', h === half);
-  h.firstElementChild.setAttribute('aria-expanded', String(h === half));
-}));
-
 /* ---- Results on paper. One printed line stands for a fixed amount, so the two lengths compare honestly. ---- */
 const PRINTS = [
   {key: 'fashion', figure: '+71%', line: 'more orders in a month for a fashion store.', after: 'December was lower. Every month is in the case.', per: 50, unit: 'orders'},
@@ -50,7 +43,7 @@ PRINTS.forEach(item => {
 print(printed);
 $('#open-case').onclick = () => openCase(printed.key);
 new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { $('.printer').classList.add('go-print'); watch.disconnect(); } }, {threshold: .35}).observe($('.printer'));
-$$('.peel').forEach(b => { b.setAttribute('aria-label', 'Enlarge: ' + b.firstChild.alt); b.onclick = () => openPicture('assets/' + b.dataset.img, b.firstChild.alt); });
+$$('.peel').forEach(b => { b.setAttribute('aria-label', 'Enlarge: ' + b.firstChild.alt); b.onclick = () => openPicture('assets/' + b.dataset.img, b.firstChild); });
 
 const RESULT = key => RESULTS.find(r => r.proof === 'proof-' + key);
 [...RESULTS].sort((a, b) => b.x - a.x).forEach(r => {
@@ -80,7 +73,11 @@ function openSheet(...parts) {
   sheet.showModal();
   sheet.scrollTop = 0;
 }
-const openPicture = (src, alt) => openSheet(el('img', '', {src, alt, className: 'wide'}));
+const openPicture = (src, {alt, width, height}) => {
+  const big = el('img', '', {src, alt, className: 'wide'});
+  big.style.aspectRatio = width + '/' + height; // keeps its place while it loads
+  openSheet(big);
+};
 function openCase(key) {
   const entry = cases[key], r = RESULT(key), unit = r.conversions ? 'conversion' : 'order';
   const did = el('ul'); did.append(...r.did.map(t => el('li', t)));
@@ -101,9 +98,9 @@ for (const box of $$('dialog')) {
 /* ---- How I work: one phone, four moments ---- */
 const how = $('#how'), steps = $$('.step'), chosen = name => $$(`[name=${name}]:checked`).map(i => i.value);
 function setStep(step) {
-  if (how.dataset.step === String(step) && steps[step].classList.contains('on')) return;
   how.dataset.step = step;
   steps.forEach((s, i) => { s.classList.toggle('on', i === step); s.inert = i !== step; });
+  $$('.jump button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
 }
 const reply = (i, text) => { steps[i].querySelector('.reply').textContent = text; };
 function showAd() {
@@ -128,7 +125,7 @@ function showPage() {
 let two = false;
 function showCart() {
   how.classList.toggle('won', two);
-  $('.items').textContent = two ? '2 T-shirts, 900 EGP' : '1 T-shirt, 450 EGP';
+  $('.items').textContent = two ? '2 T-shirts\n900 EGP' : '1 T-shirt\n450 EGP';
   $('.s2 progress').value = two ? 900 : 450;
   $('.gift-line').textContent = two ? 'You earned a gift!' : '450 EGP more for a gift';
   $('#add').textContent = two ? 'Take it out' : 'Add another T-shirt';
@@ -137,6 +134,14 @@ function showCart() {
 how.addEventListener('change', e => { if (e.target.name === 'ad') showAd(); if (e.target.name === 'fix') showPage(); });
 $('#add').onclick = () => { two = !two; showCart(); };
 showAd(); showPage(); showCart();
+$$('.jump button').forEach((b, i) => b.onclick = () => setStep(i));
+$$('.onward').forEach((b, i) => b.onclick = () => {
+  setStep(i + 1);
+  const {top} = how.getBoundingClientRect();
+  if (top < 0 || top > innerHeight * .4) how.scrollIntoView({behavior: smooth}); // keep the phone in view, it is what changes
+  steps[i + 1].querySelector('h3').focus({preventScroll: true});
+});
+setStep(0);
 
 // What an order may cost in ads. Delivery is paid on every order, sales only on delivered ones.
 const limit = $('#limit');
@@ -157,8 +162,24 @@ limit.oninput = showLimit;
 limit.onsubmit = e => e.preventDefault();
 showLimit();
 
-/* ---- The free call: five short pages, then WhatsApp ----
-   This trial version does not save to the Google Sheet. Connect it when it becomes the real site. */
+/* ---- The first 30 days, for what they need and where they are ---- */
+const choose = $('#choose');
+function showMonth() {
+  const {need, sales} = Object.fromEntries(new FormData(choose));
+  $('.month ol').replaceChildren(...MONTH[need][sales].map(([title, text], i) => {
+    const item = el('li');
+    item.append(el('small', ['Week 1', 'Weeks 2 and 3', 'Week 4'][i]), el('h3', title), el('p', text));
+    return item;
+  }));
+}
+choose.onchange = showMonth;
+choose.onsubmit = e => e.preventDefault();
+showMonth();
+$('#plan-call').onclick = () => { const {need, sales} = Object.fromEntries(new FormData(choose)); openAsk({want: need, stage: sales}); };
+
+/* ---- The free call: five short pages, then WhatsApp, and a copy in his private Google Sheet ---- */
+// The Google Apps Script that saves a request (consultation/Code.gs, outside this repo). Empty means nothing is saved.
+const LEADS = 'https://script.google.com/macros/s/AKfycbyusbatQ8FgtIt3wv1ymzhrz3leprejYXcqYsI5q1M4mUUX4emqzcZGlDq4bjHuMmKd/exec';
 const PAGES = [
   ['What do you need?', [
     {name: 'want', label: 'I want to', wrong: 'Choose what you need.', options: {ads: 'Create ads', store: 'Build a store', both: 'Both'}},
@@ -185,6 +206,8 @@ const PAGES = [
 const SENT = PAGES.length, KEEP = 'v2-request-b';
 const ask = $('#ask'), note = $('#note'), wrong = $('#wrong');
 let page = 0, useLimit = false;
+const newId = () => 'YH-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
+let request = {id: newId(), saved: '', busy: false, failed: false};
 const isoDay = ahead => { const d = new Date(); d.setDate(d.getDate() + ahead); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 const digits = text => text.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6f0).replace(/[^\d+]/g, '');
 const isLink = text => text.split(/\s+/).some(word => /^@[\w.]{2,}$/.test(word) || /^(https?:\/\/)?([\p{L}\p{N}-]+\.)+\p{L}{2,}([/?#:]\S*)?$/iu.test(word));
@@ -226,13 +249,36 @@ function fits(q) {
   if (q.name === 'day') { const e = egypt(); return value >= isoDay(0) && value <= isoDay(21) && !(value === [e.year, e.month, e.day].join('-') && +e.hour >= 20); }
   return Boolean(value);
 }
+function collect() {
+  const lead = Object.fromEntries(['want', 'stage', 'brand', 'sells', 'link', 'price', 'orders', 'budget', 'platforms', 'problems', 'goal', 'name', 'phone', 'day', 'time', 'website'].map(name => [name, get(name)]));
+  return {...lead, id: request.id, phone: digits(lead.phone), limit: useLimit ? limitLine : '', link: get('nolink') ? 'No page yet' : lead.link, orders: lead.stage === 'new' ? 'None yet' : lead.orders};
+}
+// WhatsApp opens whatever happens here. The same request keeps its number, so changed answers update its row.
+async function save() {
+  const copy = JSON.stringify(collect()), mine = request;
+  if (!LEADS || mine.busy || mine.saved === copy) return;
+  Object.assign(mine, {busy: true, failed: false});
+  showNote();
+  try {
+    // Plain text keeps this a simple request, the only kind Apps Script answers.
+    const reply = await fetch(LEADS, {method: 'POST', body: copy, keepalive: true, signal: AbortSignal.timeout(15000)});
+    if ((await reply.json()).ok !== true) throw new Error('refused');
+    mine.saved = copy;
+  } catch { mine.failed = true; }
+  mine.busy = false;
+  if (mine !== request) return; // they started a new request meanwhile
+  keep();
+  showNote();
+  if (!request.failed) retry(); // they changed an answer and sent again while this was on its way
+}
+const retry = () => { if (page === SENT && !document.hidden) save(); };
 const SAID = {ads: 'create ads for my store', store: 'build a store', both: 'build a store and create ads for it', new: 'My store is not selling yet.', some: 'I get a few orders.', daily: 'I get orders every day.'};
 function draft() {
   const day = get('day') && new Date(get('day') + 'T12:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
   const time = get('time');
   const lines = [['Name', get('name')], ['My WhatsApp', digits(get('phone'))], ['Brand', get('brand')], ['I sell', get('sells')], ['Store', get('nolink') ? 'No page yet' : get('link')], ['Usual order', get('price')],
     ['Orders a month', get('stage') === 'new' ? '' : get('orders')], ['Ad budget a month', get('budget')], ['I advertise on', get('platforms')], ['Problem', get('problems')], ['I want to reach', get('goal')],
-    ['Best time', [day, time && (time === 'Any time' ? 'any time' : time + ' Egypt time')].filter(Boolean).join(', ')]];
+    ['Best time', [day, time && (time === 'Any time' ? 'any time' : time + ' Egypt time')].filter(Boolean).join(', ')], ['Request', LEADS && request.id]];
   return ['Hi Yosuff, I would like the free 30 minute consultation.', `I want to ${SAID[get('want')]}.`, SAID[get('stage')], useLimit && limitLine, ...lines.filter(([, v]) => v).map(([k, v]) => k + ': ' + v)].filter(Boolean).join('\n');
 }
 function tell(q) {
@@ -257,19 +303,25 @@ function showNote() {
   note.querySelectorAll('[name=time]').forEach(o => { o.disabled = today && +e.hour >= over[o.value]; if (o.disabled) o.checked = false; });
   $('#sent').hidden = page !== SENT;
   if (page === SENT) $('#draft').textContent = draft();
+  const saved = request.saved && request.saved === JSON.stringify(collect());
+  $('#saved').textContent = page === SENT && saved ? `I also saved your request, number ${request.id}.` : '';
+  $('#unsaved').hidden = page !== SENT || saved || !request.failed;
+  $('#fine').hidden = page !== SENT - 1 || !LEADS;
   $('#ask-title').textContent = page === SENT ? 'Now press send in WhatsApp' : PAGES[page][0];
   $('#at').textContent = page === SENT ? '' : `${page + 1} of ${SENT}`;
   $('#far').value = page;
+  $('#fresh').hidden = page !== SENT;
   $('#back').hidden = page === 0;
   $('#forward').textContent = page === SENT ? 'Open WhatsApp again' : page === SENT - 1 ? 'Send on WhatsApp' : 'Next';
 }
 function keep() {
-  try { sessionStorage.setItem(KEEP, JSON.stringify({page, useLimit, fields: [...new FormData(note)]})); } catch {}
+  try { sessionStorage.setItem(KEEP, JSON.stringify({page, useLimit, id: request.id, saved: request.saved, fields: [...new FormData(note)]})); } catch {}
 }
 try {
   const kept = JSON.parse(sessionStorage.getItem(KEEP));
   if (kept) {
     ({page, useLimit} = kept);
+    if (kept.id) Object.assign(request, {id: kept.id, saved: kept.saved});
     for (const [name, value] of kept.fields) for (const f of note.querySelectorAll(`[name="${name}"]`)) { if (f.matches('[type=radio],[type=checkbox]')) f.checked ||= f.value === value; else f.value = value; }
   }
 } catch {}
@@ -281,9 +333,9 @@ function turn(to) {
   ask.scrollTop = 0;
   $('#ask-title').focus({preventScroll: true});
 }
-function openAsk({want, day} = {}) {
+function openAsk({want, stage} = {}) {
   if (want) { note.querySelector(`[name=want][value=${want}]`).checked = true; page = 0; }
-  if (day) note.elements.day.value = day;
+  if (stage) note.querySelector(`[name=stage][value=${stage}]`).checked = true;
   ask.showModal();
   turn(page);
 }
@@ -306,7 +358,20 @@ note.onsubmit = e => {
   if (page < SENT - 1) return turn(page + 1);
   window.open('https://wa.me/201015119143?text=' + encodeURIComponent(draft()), '_blank', 'noopener,noreferrer');
   turn(SENT);
+  save();
 };
+$('#again').onclick = save;
+$('#fresh').onclick = () => {
+  note.reset();
+  useLimit = false;
+  request = {id: newId(), saved: '', busy: false, failed: false};
+  turn(0);
+};
+// The connection often comes back while they are in WhatsApp.
+addEventListener('online', retry);
+document.addEventListener('visibilitychange', () => request.failed && retry());
+showNote();
+retry();
 
 $('#product').oninput = e => { $('#echo').textContent = e.target.value.trim() || e.target.placeholder; };
 $('#mine').onsubmit = e => {
@@ -331,7 +396,9 @@ function hang(tag) {
 }
 const [front, last] = $$('.tag').map(tag => {
   const push = hang(tag);
-  tag.addEventListener('pointermove', e => e.pointerType === 'mouse' && push(e.movementX * 2.2));
+  let x = null;
+  tag.addEventListener('pointerleave', () => { x = null; });
+  tag.addEventListener('pointermove', e => { if (x !== null) push((e.clientX - x) * 2.2); x = e.clientX; });
   return push;
 });
 $('.tag').onclick = () => front(130);
@@ -342,8 +409,7 @@ new IntersectionObserver(([e]) => e.isIntersecting && last(140), {threshold: .5}
 /* ---- Scroll ---- */
 const links = $$('.top nav a');
 function follow() {
-  const box = how.getBoundingClientRect();
-  setStep(Math.max(0, Math.min(3, Math.round(-box.top / innerHeight))));
+  $('.top').classList.toggle('moved', scrollY > 30);
   const here = links.filter(a => $(a.hash).getBoundingClientRect().top < innerHeight * .45).pop();
   const past = $('#about').getBoundingClientRect().top < innerHeight * .45;
   links.forEach(a => a === here && !past ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
