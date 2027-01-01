@@ -17,29 +17,31 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <a class="skip" href="#ads">Skip to work</a>
 
+<div class="meter" aria-hidden="true"></div>
 <header id="top" class="hero">
   <nav aria-label="Main">
     <a class="logo" href="#top" aria-label="Yosuff Hany home">YH<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0V32M0 16H32M5 5L27 27M5 27L27 5" stroke="currentColor" stroke-width="5"/></svg></a>
-    <div id="links"><a href="#ads">Results</a><a href="#sites">Work</a><a href="#cv">Experience</a></div>
+    <div id="links"><a href="#ads">Ad results</a><a href="#sites">Shopify</a><a href="#cv">About</a></div>
     <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false">☾</button>
     <a href="#contact" class="talk">Let's talk <span>↗</span></a>
     <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
   </nav>
+  <svg class="waves" viewBox="0 0 1200 620" preserveAspectRatio="none" aria-hidden="true"></svg>
   <h1><span>Yosuff</span> <em>Hany</em></h1>
-  <div class="portrait"><img class="me" src="assets/portrait.webp" fetchpriority="high" alt="Yosuff Hany"></div>
-  <div class="side l"><small>Paid media</small><b>I run ads.</b><p>Meta, TikTok &amp; Google</p></div>
-  <div class="side r"><small>Development</small><b>I build stores.</b><p>Shopify &amp; custom apps</p></div>
+  <div class="portrait"><img class="me" src="assets/yosuff-cut.webp" fetchpriority="high" alt="Yosuff Hany"></div>
+  <div class="side l"><small>01 / Media buyer</small><b>I run ads.</b><p>Meta, TikTok &amp; Google</p></div>
+  <div class="side r"><small>02 / Shopify developer</small><b>I build stores.</b><p>Product pages, carts &amp; apps</p></div>
   <div class="journey">
-    <p>What’s your next goal?</p>
+    <p>What do you need help with?</p>
     <div>
       <a href="#ads" data-goal="fashion">Grow sales <span>↘</span></a>
-      <a href="#ads" data-goal="coffee">Cut ad costs <span>↘</span></a>
-      <a href="#demo">Improve Shopify <span>↘</span></a>
+      <a href="#ads" data-goal="coffee">Lower ad costs <span>↘</span></a>
+      <a href="#demo">My Shopify store <span>↘</span></a>
     </div>
   </div>
 </header>
@@ -48,10 +50,11 @@
 <section id="ads" class="ads">
   <div class="wrap">
     <div class="deck-head">
-      <small>01 / Campaign stories</small>
+      <small>01 / Paid media</small>
       <div><span id="position"></span><button id="prev" aria-label="Previous case">←</button><button id="next" aria-label="Next case">→</button></div>
     </div>
-    <h2 class="visually-hidden">Campaign comparisons</h2>
+    <h2 class="section-title">From click to <em>sale.</em></h2>
+    <p class="intro">I test ads, choose the page each click opens and move budget based on purchases. Swipe or use the arrows to see what changed.</p>
     <div class="switch" role="group" aria-label="Choose a case study"></div>
     <article class="feature" id="story" aria-live="polite">
       <div class="narrative">
@@ -62,29 +65,32 @@
       </div>
       <div class="receipt">
         <small id="source"></small>
+        <div class="snapshot"></div>
+        <button id="numbers" aria-controls="breakdown" aria-expanded="false">See the numbers ↓</button>
+        <div id="breakdown" hidden>
         <table aria-label="Performance comparison in EGP"></table>
         <button id="change" aria-pressed="false">Show % change</button>
         <p id="caption"></p>
+        </div>
       </div>
     </article>
     <div class="next"><a id="consult" href="#contact">Discuss my ads ↗</a><a href="#demo">Try the Shopify demo ↓</a></div>
-    <h2 class="all">All seven cases</h2>
-    <p class="how">Open a case for the strategy and evidence. Cases with one report show only that period. Each case covers the period shown.</p>
+    <button class="library" aria-expanded="false" aria-controls="archive">Explore all seven reports <span>+</span></button>
+    <div id="archive" hidden>
+    <p class="how">Select a report to see dates, actions and the original screenshot.</p>
     <div class="columns"><span>Case</span><span>Spend (EGP)</span><span>Value (EGP)</span><span>ROAS</span></div>
     <div id="results"></div>
     <p class="note">ROAS is attributed sales divided by ad spend. Each platform reports its own sales before cancellations and returns. These figures don’t measure profit. I keep client names private.</p>
+    </div>
   </div>
 </section>
 
 <section id="sites" class="work wrap">
-  <small>02 / Development</small><h2>Shopify &amp; tools</h2>
+  <small>02 / Shopify development</small><h2 class="section-title">After the <em>click.</em></h2>
+  <p class="intro">I build bilingual Shopify stores and custom tools. Here’s what shoppers see, what the store owner controls and what my team tracks.</p>
   <div class="tiles">
-    <article class="tile app">
-      <div><h3>Cart gifts in two languages</h3><p>I built a Shopify app so the store owner can set up a bundle, edit the gift offer in Arabic and English, and preview it before launch.</p></div>
-      <div class="pics"><img class="desk" src="assets/app.jpg" width="2000" height="1020" loading="lazy" alt="Arabic and English offer settings beside the cart gift preview"></div>
-    </article>
     <article class="tile demo" id="demo">
-      <div><h3>Try the gift offer</h3><p>Interactive demo with a sample cart. Change the language or add an item to unlock a gift.</p></div>
+      <div><small>01 / Shopper view</small><h3>Try the gift offer</h3><p>I built a cart offer that tells shoppers how close they are to a gift. Try adding an item to this sample cart or switch to Arabic.</p><a href="#owner">See how it’s set up ↓</a></div>
       <div class="cart">
         <button id="language" lang="ar">العربية</button>
         <div id="sample" aria-live="polite">
@@ -93,8 +99,12 @@
         </div>
       </div>
     </article>
+    <article class="tile app" id="owner">
+      <div><small>02 / Owner view</small><h3>One offer, two languages</h3><p>I built a Shopify app so the store owner can set up a bundle, edit the gift offer in Arabic and English, and preview it before launch.</p></div>
+      <div class="pics"><img class="desk" src="assets/app.jpg" width="2000" height="1020" loading="lazy" alt="Arabic and English offer settings beside the cart gift preview"></div>
+    </article>
     <article class="tile board">
-      <div><h3>One dashboard for 70+ stores</h3><p>I built a single view of ad spend, sales and stock so my team can spot which stores need attention. A Slack bot answers the same questions in chat. The stores pictured are samples.</p></div>
+      <div><small>03 / Team view</small><h3>70+ stores in one view</h3><p>I built a single view of ad spend, sales and stock so my team can spot which stores need attention. A Slack bot answers the same questions in chat. The stores pictured are samples.</p></div>
       <div class="pics"><img class="desk" src="assets/dashboard.jpg" width="2200" height="1160" loading="lazy" alt="Dashboard with sample stores, each showing ad cost as a share of sales, spend, sales and orders"></div>
     </article>
   </div>
@@ -103,8 +113,8 @@
 
 <section id="cv" class="cv wrap">
   <div class="stay">
-    <small>03 / About me</small><h2>Experience</h2>
-    <p class="tools">I’m Yosuff, a media buyer and Shopify developer based in Egypt. I plan campaigns and build the pages people land on.</p><p class="tools">Shopify, Liquid, CSS, Ads Manager, n8n, Claude Code and Codex</p><p class="tools">Arabic (native) · English (intermediate)</p>
+    <small>03 / Working together</small><h2>Where I fit</h2>
+    <p class="tools">I’m Yosuff, based in Egypt. Hire me for ads, Shopify or both. You handle stock and delivery. I plan the campaigns and build the pages shoppers use.</p><p class="tools">I’ll ask about margins, delivery costs and returns before setting targets. Those costs determine how much of each sale you keep.</p><p class="tools">Arabic (native) · English (intermediate)</p>
   </div>
   <div class="jobs">
     <article><h3>Media buyer</h3><p class="when">2 years of experience</p><p>Sales campaigns on Meta, TikTok and Google for fashion, beauty, kids, home and food stores. I tell brands what to shoot, write the copy, launch, and report what came back.</p></article>
@@ -145,6 +155,6 @@
   </div>
 </footer>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close ×</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

@@ -98,7 +98,7 @@ document.addEventListener('keydown', event => {
 // Periods contain spend, attributed value and the platform's purchase or conversion count.
 const cases = {
   fashion: {
-    label: 'Fashion', title: 'More orders.', accent: 'Lower CPA.',
+    label: 'Fashion', title: 'More orders.', accent: 'Less per order.',
     decision: 'I put more budget behind ads that were already converting and tested new photos, videos and customer-style clips with each collection.',
     tradeoff: 'From October to November, spend rose 65.9% and cost per purchase fell 2.9%. The gain didn’t last. December spend fell 59.0% and attributed sales fell 75.5%.',
     months: [[80242.84,790954.11,818],[133129.84,1337868,1397],[54536.56,327172,350]],
@@ -106,7 +106,7 @@ const cases = {
     topic: 'grow sales with Meta ads'
   },
   coffee: {
-    label: 'Coffee', title: 'Less spend.', accent: 'More conversions.',
+    label: 'Coffee', title: 'More conversions.', accent: 'Less spend.',
     decision: 'I split budgets by product line, with three Performance Max and two Search campaigns. A Search campaign that included the brand name contributed about a fifth of December’s value.',
     tradeoff: 'November value rose 66.7% on 9.3% more spend. In December, spend fell 11.3% and value slipped 3.0%, while conversions rose 13.1%.',
     months: [[81491.62,1822331.91,1010.73],[89100.83,3038362.18,1417.25],[79019.09,2948630.92,1603.55]],
@@ -138,11 +138,31 @@ function showStory(key) {
   $('#prev').onclick = () => showStory(Object.keys(cases)[(index + 3) % 4]);
   $('#next').onclick = () => showStory(Object.keys(cases)[(index + 1) % 4]);
   const strip = $('.switch');
-  const current = strip.children[index];
-  strip.scrollTo({left:current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2,
-    behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
+  [...strip.children].forEach((card,i) => {
+    let distance = (i-index+4)%4;
+    if (distance===3) distance=-1;
+    card.dataset.slot = distance;
+    card.tabIndex = distance === 2 ? -1 : 0;
+    card.inert = distance === 2;
+    card.setAttribute('aria-pressed', String(distance===0));
+  });
   const google = key === 'coffee';
-  document.querySelectorAll('.switch button').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.key === key)));
+  const latest = google || entry.periods ?  entry.months.length-1 : 1;
+  const labels = entry.periods || ['October','November','December'];
+  const snapshot = $('.snapshot');
+  snapshot.replaceChildren();
+  for (const i of [latest-1, latest]) {
+    const [spend,,count] = entry.months[i];
+    const box = el('div');
+    box.append(el('span', labels[i] + (entry.periods ? ' Dec' : '')),
+      el('strong', google ? format(spend/count,2) : format(count)),
+      el('span',google ? 'EGP / conversion' : 'purchases'));
+    snapshot.append(box);
+  }
+  setNumbers(false);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('#story').animate([{opacity:.4,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'});
+  }
   $('#story h3').replaceChildren(entry.title, el('br'), el('em', entry.accent));
   $('#decision').textContent = entry.decision;
   $('#tradeoff').textContent = entry.tradeoff;
@@ -202,14 +222,38 @@ for (const [key, entry] of Object.entries(cases)) {
     newstore:['256', 'Purchases · First 8 days']
   }[key];
   tab.append(el('span',entry.label),el('strong',result),el('span',context));
+  const visual = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  visual.setAttribute('viewBox','0 0 160 160');
+  visual.setAttribute('aria-hidden','true');
+  for (let i=0;i<19;i++) {
+    const ring = document.createElementNS(visual.namespaceURI,'rect');
+    const radius = {fashion:29, coffee:58, jackets:5, newstore:14}[key];
+    const size = 128-i*4;
+    Object.entries({x:80-size/2,y:80-size/2,width:size,height:size,rx:radius,
+      transform:'rotate(' + (i*({fashion:5,coffee:3,jackets:-4,newstore:8}[key])) + ' 80 80)'}).forEach(([k,v])=>ring.setAttribute(k,v));
+    visual.append(ring);
+  }
+  tab.append(visual);
   tab.dataset.key = key;
   tab.setAttribute('aria-controls','story');
   tab.onclick = () => showStory(key);
   $('.switch').append(tab);
 }
+function setNumbers(open) {
+  $('#numbers').setAttribute('aria-expanded',String(open));
+  $('#numbers').textContent = open ? 'Hide numbers ↑' : 'See the numbers ↓';
+  $('#breakdown').hidden = !open;
+}
+$('#numbers').onclick = () => setNumbers($('#breakdown').hidden);
+$('.library').onclick = event => {
+  const open = $('#archive').hidden;
+  $('#archive').hidden = !open;
+  event.currentTarget.setAttribute('aria-expanded',String(open));
+  $('.library span').textContent = open ? '−' : '+';
+};
 showStory('fashion');
 document.querySelectorAll('[data-goal]').forEach(link => {
-  link.onclick = () => showStory(link.dataset.goal);
+  link.onclick = () => { showStory(link.dataset.goal); $('#goal').value = link.dataset.goal; };
 });
 const theme = $('#theme');
 function setTheme(dark) {
@@ -245,7 +289,7 @@ $('#language').onclick = () => { arabic = !arabic; showCart(); };
 $('#action').onclick = () => { unlocked = !unlocked; showCart(); };
 showCart();
 
-$('#shopify').onclick = () => { $('#goal').value = 'store'; };
+document.querySelectorAll('#shopify, a[href="#demo"], a[href="#sites"]').forEach(link => link.onclick = () => { $('#goal').value = 'store'; });
 $('#note').onsubmit = event => {
   event.preventDefault();
   const goal = $('#goal').value;
@@ -255,3 +299,74 @@ $('#note').onsubmit = event => {
   const message = ['Hi Yosuff, I want to ' + topic + '.', store && 'Store: ' + store, issue].filter(Boolean).join('\n');
   window.open('https://wa.me/201015119143?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
 };
+
+// The gallery leaves vertical scrolling to the browser.
+const deck = $('.switch');
+let drag;
+let ignoreClick = false;
+deck.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  drag = {x:e.clientX, id:e.pointerId};
+  ignoreClick = false;
+});
+deck.onpointermove = e => {
+  if (drag?.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx)>8) {
+    deck.setPointerCapture(e.pointerId);
+    ignoreClick = true;
+    deck.style.setProperty('--drag', Math.max(-70,Math.min(70,dx*.45))+'px');
+  }
+};
+deck.onpointerup = e => {
+  if (drag?.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x;
+  drag = null;
+  deck.style.removeProperty('--drag');
+  if (Math.abs(dx)>38) $(dx<0?'#next':'#prev').click();
+};
+deck.onpointercancel = () => {drag=null;deck.style.removeProperty('--drag');};
+deck.addEventListener('click', e => {
+  if (ignoreClick && e.detail) {e.stopPropagation();ignoreClick=false;}
+},true);
+deck.onkeydown = e => {
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  $(e.key==='ArrowRight'?'#next':'#prev').click();
+  deck.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+};
+
+const waves = $('.waves');
+for (let i=0;i<22;i++) {
+  const path = document.createElementNS(waves.namespaceURI,'path');
+  path.setAttribute('d', 'M-40 '+(190+i*9)+' C280 '+(490-i*8)+' 760 '+(670-i*18)+' 1250 '+(120+i*13));
+  waves.append(path);
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const hero = $('.hero');
+const projects = [...document.querySelectorAll('.tile')];
+const meter = $('.meter');
+let frame;
+function renderScroll() {
+  frame = null;
+  const height = innerHeight;
+  meter.style.transform = 'scaleX(' + scrollY / Math.max(1,document.documentElement.scrollHeight-height) + ')';
+  const shift = reduced.matches ? 0 : Math.min(scrollY,hero.offsetHeight);
+  hero.style.setProperty('--shift',shift+'px');
+  for (const [i,project] of projects.entries()) {
+    const next = projects[i+1];
+    const amount = !next || reduced.matches ? 0 : Math.max(0,Math.min(1,1-(next.getBoundingClientRect().top-60)/project.offsetHeight));
+    project.style.setProperty('--overlap',amount);
+    project.classList.toggle('pin',!reduced.matches && project.offsetHeight < height-96);
+  }
+}
+function queueRender() { if (!frame) frame=requestAnimationFrame(renderScroll); }
+addEventListener('scroll',queueRender,{passive:true});
+addEventListener('resize',queueRender);
+reduced.addEventListener('change',queueRender);
+new ResizeObserver(queueRender).observe(document.body);
+renderScroll();
+hero.addEventListener('pointermove', e => {
+  if (reduced.matches || e.pointerType !== 'mouse') return;
+  hero.style.setProperty('--drift', (e.clientX/innerWidth-.5)*42+'px');
+});
