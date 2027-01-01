@@ -9,40 +9,39 @@
 <meta name="theme-color" content="#ffd447">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b1c16'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23ff6a38' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header class="top">
   <a href="#top" class="logo">Yosuff Hany</a>
-  <nav aria-label="Main"><a href="#results">Results</a><a href="#built">Stores</a><a href="#how">How I work</a></nav>
+  <nav aria-label="Main"><a href="#results">Results</a><a href="#how">Try it</a><a href="#built">Projects</a><a href="#plan30">Your plan</a></nav>
   <button class="go" data-ask>Free 30-minute call</button>
 </header>
 <main>
 <section id="top" class="hero">
   <div class="say">
-    <h1 tabindex="-1">I create ads and build Shopify stores</h1>
-    <p>I'm Yosuff Hany. I run ads on Meta, TikTok and Google for online stores, and I build the stores on Shopify.</p>
-    <div class="row"><a class="proof" href="#results"><b>+71%</b><span>orders in one month for a fashion store. See all my results</span></a><button class="go" data-ask>Book a free 30-minute call</button></div>
+    <h1 tabindex="-1">Yosuff Hany</h1>
+    <p>I run ads on Meta, TikTok and Google and build Shopify stores in Arabic and English.</p>
+    <div class="row">
+      <a class="proof" href="#results"><b>+71%</b><span>more orders for a fashion store<br>Oct 818 → Nov 1,397</span></a>
+      <nav class="paths" aria-label="Choose a starting point">
+        <a href="#results" data-path="ads">Run ads</a><a href="#built" data-path="store">Build a store</a><a href="#how" data-path="both">Both</a>
+      </nav>
+    </div>
   </div>
   <div class="scene">
     <img class="me" src="assets/portrait.webp" width="1122" height="1402" fetchpriority="high" alt="Yosuff Hany smiling, in a black T-shirt">
-    <button class="tag" aria-label="Yosuff Hany, media buyer and Shopify developer. Push the tag"><svg class="thread" viewBox="0 0 60 120" aria-hidden="true"><path d="M30 0C14 40 46 70 30 120"/></svg><span><b>Yosuff Hany</b>Media buyer and Shopify developer<small>Made in Egypt</small></span></button>
+    <button class="tag" aria-label="Push the shirt tag"><svg class="thread" viewBox="0 0 60 120" aria-hidden="true"><path d="M30 0C14 40 46 70 30 120"/></svg><span><b>Made in Egypt</b>Media buyer<br>Shopify developer</span></button>
   </div>
 </section>
 
-<section id="do" class="halves">
-  <h2 class="hide" tabindex="-1">What I do</h2>
-  <article class="half ads"><h3>Ads</h3><div><p>I plan the budget, write the ads, say what to film, and move the money to what sells.</p><ul><li>Meta, TikTok and Google campaigns</li><li>Ad copy and video ideas</li><li>Tracking, and a report of what sold</li></ul><button class="go" data-ask="ads">Ask for ads</button></div></article>
-  <article class="half stores"><h3>Stores</h3><div><p>I build on Shopify, in Arabic and English, and I test every page on a phone like a customer.</p><ul><li>Full stores and theme changes</li><li>Product pages that answer questions</li><li>Gift offers and small apps</li></ul><button class="go" data-ask="store">Ask for a store</button></div></article>
-</section>
-
 <section id="results" class="results">
-  <h2 tabindex="-1">Results, printed</h2>
-  <p class="intro">The longer the paper, the bigger the number.</p>
+  <h2 tabindex="-1">Ad results, side by side</h2>
+  <p class="intro">Pick a store to compare two periods.</p>
   <div class="desk">
     <div class="pick" role="group" aria-label="Choose a store"></div>
-    <div class="printer" aria-live="polite"><p class="scale"></p><div class="papers"></div></div>
-    <div class="about-case"><p class="line1"></p><p class="after"></p><button class="go" id="open-case">Open the full case</button></div>
+    <div class="printer" aria-live="polite"><p class="scale"></p><div class="papers"></div><div id="compare"></div></div>
+    <div class="about-case"><p class="line1"></p><p id="decision"></p><p class="after"></p><button class="go" id="open-case">Open the full case</button></div>
   </div>
   <details class="all"><summary>See all seven ad results</summary>
     <div class="scroll"><table><thead><tr><th scope="col">Store</th><th scope="col">Ad spend</th><th scope="col">Sales</th><th scope="col">Sales per 1 EGP</th><th scope="col"><span class="hide">Case</span></th></tr></thead><tbody></tbody></table></div>
@@ -50,35 +49,38 @@
   <p class="small">Sales are what Meta and Google credit to the ads, in EGP, before cancellations and returns. They are not profit. I keep client names private.</p>
 </section>
 
-<section id="built" class="built">
-  <h2 tabindex="-1">Built for stores</h2>
-  <article><button class="peel" data-img="app.jpg"><img loading="lazy" src="assets/app.jpg" width="2000" height="1020" alt="Arabic and English gift settings beside a preview of the popup"></button><div><h3>A gift app for Shopify</h3><p>The store owner edits gifts and messages in Arabic and English, and sees a preview first. No developer needed.</p></div></article>
-  <article><button class="peel" data-img="dashboard.jpg"><img loading="lazy" src="assets/dashboard.jpg" width="2200" height="978" alt="Dashboard with sample stores, each showing ad cost as a share of sales, spend, sales and orders"></button><div><h3>One screen for 70+ stores</h3><p>My team tracks ad spend, sales and stock here every day. The stores in the picture are samples.</p></div></article>
-</section>
-
 <section id="how" class="how" data-step="0">
   <div class="stick">
     <div class="phone" aria-hidden="true"><div class="screen">
       <div class="feed"><i></i><span>Your feed</span></div>
-      <div class="pic"><svg class="tee" viewBox="0 0 100 100" aria-hidden="true"><path d="M34 12c4 8 28 8 32 0l26 13-9 22-13-5v46H30V42l-13 5-9-22z"/></svg><img src="assets/portrait.webp" width="1122" height="1402" alt=""></div>
+      <div class="pic"><div class="tee"></div><img src="assets/portrait.webp" width="1122" height="1402" alt=""></div>
       <div class="s s0"><b class="hook"></b><u>Shop now</u></div>
       <div class="s s1" id="page"><b class="name"></b><span class="price"></span><span class="when"></span><span class="sizes"><i>S</i><i>M</i><i>L</i><i>XL</i></span><u class="buy"></u></div>
       <div class="s s2"><b class="items"></b><progress max="900" value="450"></progress><span class="gift-line"></span><div class="gift"><svg viewBox="0 0 64 64"><g class="lid"><path d="M8 20h48v10H8z"/><path d="M32 20c-4-12-18-12-16-4 1 4 10 4 16 4zm0 0c4-12 18-12 16-4-1 4-10 4-16 4z"/></g><path d="M12 32h40v24H12z"/><path d="M29 32h6v24h-6z" class="bow"/></svg></div></div>
       <div class="s s3"><div class="bill"></div></div>
     </div></div>
     <div class="steps">
-      <div class="jump" role="group" aria-label="Choose a step"><button type="button">Ad</button><button type="button">Page</button><button type="button">Cart</button><button type="button">Profit</button></div>
-      <div class="step"><h2 tabindex="-1">How I work, with my own T-shirt</h2><p>First, someone has to stop scrolling. Which ad would you run?</p>
-        <div class="chips"><label><input type="radio" name="ad" value="plain" checked><span>Just the T-shirt</span></label><label><input type="radio" name="ad" value="worn"><span>Someone wearing it</span></label></div><p class="reply" aria-live="polite"></p><button type="button" class="line onward">Next, the page</button></div>
-      <div class="step"><h3 tabindex="-1">They clicked. Now the page has to sell.</h3><p>This page loses people. Fix it.</p>
+      <a class="skip" href="#built">Skip to projects ↓</a><div class="jump" role="group" aria-label="Choose a step"><button type="button">Ad</button><button type="button">Page</button><button type="button">Cart</button><button type="button">Profit</button></div>
+      <div class="step"><h2 tabindex="-1">Sell my T-shirt</h2><p>Which photo would you test first?</p>
+        <div class="chips"><label><input type="radio" name="ad" value="plain" checked><span>Sleeve detail</span></label><label><input type="radio" name="ad" value="worn"><span>Someone wearing it</span></label></div><p class="reply" aria-live="polite"></p><button type="button" class="line onward">Next, the page</button></div>
+      <div class="step"><h3 tabindex="-1">What’s missing?</h3><p>What would you add before checkout?</p>
         <div class="chips"><label><input type="checkbox" name="fix" value="price"><span>Show the price</span></label><label><input type="checkbox" name="fix" value="when"><span>Say when it arrives</span></label><label><input type="checkbox" name="fix" value="sizes"><span>Add sizes</span></label><label><input type="checkbox" name="fix" value="arabic"><span>Put it in Arabic</span></label></div><p class="reply" aria-live="polite"></p><button type="button" class="line onward">Next, the cart</button></div>
-      <div class="step"><h3 tabindex="-1">One more item, same delivery</h3><p>A gift gives people a reason to add it. I built this offer on Shopify.</p>
+      <div class="step"><h3 tabindex="-1">Try a gift offer</h3><p>A gift gives people a reason to add it. I built this offer on Shopify.</p>
         <button class="go" id="add"></button><p class="reply" aria-live="polite"></p><button type="button" class="line onward">Next, the profit</button></div>
-      <div class="step"><h3 tabindex="-1">Then check the order made money</h3><p>Move these to your own numbers. They stay on your device.</p>
-        <form id="limit"><label>Order price<output></output><input type="range" name="price" min="100" max="5000" step="50" value="900"></label><label>Product cost<output></output><input type="range" name="cost" min="0" max="4000" step="25" value="400"></label><label>Delivery you pay<output></output><input type="range" name="ship" min="0" max="300" step="5" value="60"></label><label>Orders delivered<output></output><input type="range" name="done" min="30" max="100" step="1" value="80"></label></form>
+      <div class="step"><h3 tabindex="-1">How much can you spend on ads?</h3><p>Try your own costs. Sharing is optional.</p>
+        <form id="limit"><label>Order price<output></output><input type="range" name="price" min="100" max="5000" step="50" value="450"></label><label>Product cost<output></output><input type="range" name="cost" min="0" max="4000" step="25" value="200"></label><label>Delivery you pay<output></output><input type="range" name="ship" min="0" max="300" step="5" value="60"></label><label>Orders delivered<output></output><input type="range" name="done" min="30" max="100" step="1" value="80"></label></form>
         <p class="reply" id="most" aria-live="polite"></p><button class="go" id="plan">Plan this with me</button></div>
     </div>
   </div>
+</section>
+
+<section id="recap" aria-label="Your T-shirt test"><h2>Your test</h2><p></p><strong></strong></section>
+
+<section id="built" class="built">
+  <h2 tabindex="-1">Shopify & store tools</h2>
+  <article><button class="peel" data-img="app.jpg"><img loading="lazy" src="assets/app.jpg" width="2000" height="1020" alt="Arabic and English gift settings beside a preview of the popup"></button><div><h3>A gift app for Shopify</h3><p>I built a way for store owners to set a gift threshold and preview the offer in Arabic and English. Try it as a shopper.</p>
+  <div class="offer"><button id="lang" lang="ar">العربية</button><div id="sample"><b aria-live="polite"></b><progress max="1000" value="750" aria-label="Cart total in EGP"></progress><button id="item" class="go"></button></div></div></div></article>
+  <article><button class="peel" data-img="dashboard.jpg"><img loading="lazy" src="assets/dashboard.jpg" width="2200" height="978" alt="Dashboard with sample stores, each showing ad cost as a share of sales, spend, sales and orders"></button><div><h3>One screen for 70+ stores</h3><p>My team uses this dashboard to spot stores where ad spend is rising faster than sales. The screenshot uses sample stores.</p></div></article>
 </section>
 
 <section id="plan30" class="month">
@@ -90,15 +92,15 @@
 </section>
 
 <section id="about" class="about">
-  <h2 tabindex="-1">Two years of ads, and now the stores too</h2>
-  <div class="cols"><p>I have run ads for fashion, beauty, kids, home and food stores. In 2026 I started building on Shopify, because a good ad can't save a page that doesn't sell. I also make short videos on AI and automation at <a href="https://www.tiktok.com/@yosuffspace" target="_blank" rel="noopener">@yosuffspace</a>. The most watched passed 47 thousand views.</p>
+  <h2 tabindex="-1">Who does what</h2>
+  <div class="cols"><p>I’ve run campaigns for fashion, beauty, home and food stores. I also build the Shopify pages those ads lead to, so I can test what happens after the click.</p>
   <div><h3>I do</h3><ul><li>The ad plan and the budget</li><li>Ad copy, and what to film</li><li>Campaigns and tracking</li><li>Product pages and offers</li></ul></div>
   <div><h3>You do</h3><ul><li>Stock and delivery</li><li>Replies to customers</li><li>Filming the product</li><li>Your real costs</li></ul></div></div>
 </section>
 
 <section id="call" class="call">
-  <div><h2 tabindex="-1">Your product next</h2><p>Write what you sell. We take 30 free minutes, and you leave with three clear things to do.</p>
-  <form id="mine"><label for="product">What do you sell?</label><input id="product" maxlength="120" dir="auto" autocomplete="off" placeholder="Kids' clothes"><button class="go">Book my free call</button></form></div>
+  <div><h2 tabindex="-1">What are you selling?</h2><p>Bring one product to a free 30-minute call. We’ll pick three changes to try first.</p>
+  <form id="mine"><label for="product">What do you sell?</label><input id="product" maxlength="120" dir="auto" autocomplete="off" placeholder="Kids' clothes"><button class="go">Request a call</button></form></div>
   <div class="tag big" aria-hidden="true"><svg class="thread" viewBox="0 0 60 120"><path d="M30 0C14 40 46 70 30 120"/></svg><span><b id="echo" dir="auto">Kids' clothes</b>Next on Yosuff's list</span></div>
 </section>
 </main>
@@ -112,18 +114,19 @@
 <dialog id="ask" aria-labelledby="ask-title">
   <form id="note" novalidate>
     <header><div><h2 id="ask-title" tabindex="-1"></h2><span id="at"></span></div><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-    <progress id="far" max="5" aria-label="Your progress"></progress>
+    <progress id="far" max="3" aria-label="Your progress"></progress>
     <div id="pages"></div>
     <div id="sent" hidden><p>WhatsApp opens with this message. Press send there, and I reply to agree on the time.</p><p id="saved"></p><p id="unsaved" role="status" hidden>Your request is not saved on my side yet. The WhatsApp message still reaches me. <button type="button" id="again">Try saving again</button></p><p id="draft" dir="auto"></p></div>
     <div class="trap" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <p id="wrong" role="alert"></p>
+    <label id="consent" hidden><input type="checkbox" id="share"> <span></span></label>
     <p id="fine" class="small" hidden>WhatsApp opens with your answers. They are also saved in my private sheet, only for this call.</p>
     <button type="button" id="fresh" hidden>Start a new request</button>
     <div class="turn"><button type="button" id="back">Back</button><button class="go" id="forward"></button></div>
   </form>
 </dialog>
 <dialog id="case" aria-label="The full case"><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div></div></dialog>
-<script src="data.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

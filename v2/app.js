@@ -31,7 +31,15 @@ function print(item) {
     slot.append(el('b', num(value, item.cost ? 2 : 0)), el('span', name), paper);
     return slot;
   }));
-  $('.scale').textContent = `One line is ${item.per} ${item.unit}.`;
+  const periods = pair(cases[item.key]);
+  const cost = item.cost ? 'Cost / conv.' : 'Cost / order';
+  $('.scale').textContent = item.cost ? 'Cost per conversion in EGP' : 'Orders';
+  $('#compare').replaceChildren(table('2026 · EGP', periods.map(p => p.name), [
+    [cost, ...periods.map(({month: [spend,,count]}) => num(spend/count, 2))],
+    ['Ad spend', ...periods.map(({month}) => num(Math.round(month[0])))],
+    ['Sales', ...periods.map(({month}) => num(Math.round(month[1])))]
+  ]));
+  $('#decision').textContent = cases[item.key].decision;
   $('.line1').replaceChildren(el('b', item.figure), item.line);
   $('.after').textContent = item.after || '';
 }
@@ -40,7 +48,7 @@ PRINTS.forEach(item => {
   b.onclick = () => print(item);
   $('.pick').append(b);
 });
-print(printed);
+
 $('#open-case').onclick = () => openCase(printed.key);
 new IntersectionObserver(([e], watch) => { if (e.isIntersecting) { $('.printer').classList.add('go-print'); watch.disconnect(); } }, {threshold: .35}).observe($('.printer'));
 $$('.peel').forEach(b => { b.setAttribute('aria-label', 'Enlarge: ' + b.firstChild.alt); b.onclick = () => openPicture('assets/' + b.dataset.img, b.firstChild); });
@@ -68,6 +76,7 @@ function table(caption, heads, rows) {
   const wrap = el('div', '', {className: 'scroll'}); wrap.append(t);
   return wrap;
 }
+print(printed);
 function openSheet(...parts) {
   sheet.lastElementChild.replaceChildren(...parts);
   sheet.showModal();
@@ -108,8 +117,8 @@ function showAd() {
   const worn = chosen('ad')[0] === 'worn';
   how.classList.toggle('worn', worn);
   if (ready) wake();
-  $('.hook').textContent = worn ? "Heavy cotton that keeps its shape. 450 EGP." : 'New T-shirt. Order now!';
-  reply(0, worn ? "I'd start here. You see the fit and the price before you click." : 'It looks like a hundred other ads. I would test it, but with little money.');
+  $('.hook').textContent = worn ? "Heavy cotton that keeps its shape. 450 EGP." : 'Heavy cotton. 450 EGP.';
+  reply(0, worn ? 'You can see the fit. I’d show the price in the ad too.' : 'You can see the fabric, but it’s hard to judge the fit.');
 }
 function showPage() {
   const on = chosen('fix'), has = name => on.includes(name), ar = has('arabic'), page = $('#page');
@@ -122,7 +131,7 @@ function showPage() {
   $('.buy').textContent = ar ? 'أضف للسلة' : 'Add to cart';
   page.classList.toggle('when-on', has('when'));
   page.classList.toggle('sizes-on', has('sizes'));
-  reply(1, ['', 'One less reason to leave.', 'Two fewer reasons to leave.', 'Almost there.', "Now it answers what people ask before they buy."][on.length]);
+  reply(1, (!has('price') ? 'Can shoppers see the price?' : !has('sizes') ? 'Which sizes can they order?' : !has('when') ? 'When will it arrive?' : 'Price, sizes and delivery are visible before checkout.'));
 }
 let two = false;
 function showCart() {
@@ -131,10 +140,17 @@ function showCart() {
   $('.s2 progress').value = two ? 900 : 450;
   $('.gift-line').textContent = two ? 'You earned a gift!' : '450 EGP more for a gift';
   $('#add').textContent = two ? 'Take it out' : 'Add another T-shirt';
-  reply(2, two ? 'Same ad, same delivery, twice the order.' : '');
+  reply(2, two ? 'The order doubled. Include the gift in your product cost next.' : 'Try adding a second shirt.');
 }
 how.addEventListener('change', e => { if (e.target.name === 'ad') showAd(); if (e.target.name === 'fix') showPage(); });
-$('#add').onclick = () => { two = !two; showCart(); };
+$('#add').onclick = () => {
+  two = !two;
+  $('#share').checked = false;
+  showCart();
+  limit.elements.price.value = two ? 900 : 450;
+  limit.elements.cost.value = two ? 400 : 200;
+  showLimit();
+};
 showAd(); showPage(); showCart();
 /* The scroll moves this scene: the photo shrinks from the ad to the page to the cart, always in the middle of the phone.
    `goal` is where the scroll is, from 0 to 3, and `at` follows it softly. Where the screen is too short, or motion is
@@ -227,17 +243,41 @@ function showLimit() {
     f.style.setProperty('--at', (f.value - f.min) / (f.max - f.min));
     return [f.name, +f.value];
   }));
-  const lost = Math.round((1 - v.done / 100) * (v.price - v.cost)), pay = Math.floor(v.done / 100 * (v.price - v.cost) - v.ship), fine = pay >= 1;
+  const lost = Math.ceil((100 - v.done) * (v.price - v.cost) / 100), pay = v.price - v.cost - lost - v.ship, fine = pay >= 1;
   const row = (name, value, cls = '') => { const p = el('p', '', {className: cls}); p.append(el('span', name), el('b', value)); return p; };
   $('.bill').replaceChildren(el('strong', 'One order'), row('Customer pays', num(v.price)), row('Product', '−' + num(v.cost)), row('Delivery', '−' + num(v.ship)), ...(v.price > v.cost ? [row('Orders that come back', '−' + num(lost))] : []), row('Left for ads', fine ? egp(pay) : 'Nothing', 'sum'));
   $('#most').textContent = fine ? `Above ${egp(pay)} in ads for an order, you lose money. Rent and salaries are not counted.` : 'This order leaves nothing for ads. Change the price, the cost or the delivery rate first.';
+  const fixes = chosen('fix').map(k => ({price:'price',when:'delivery time',sizes:'sizes',arabic:'Arabic'})[k]);
+  $('#recap p').textContent = [chosen('ad')[0] === 'worn' ? 'Photo showing the fit' : 'Sleeve detail', fixes.length ? 'Page with ' + fixes.join(', ') : 'Original page', two ? 'Two shirts with a gift' : 'One shirt'].join(' → ');
+  $('#recap strong').textContent = fine ? `At ${egp(v.price)} per order and ${v.done}% delivered, ${egp(pay)} is left for ads per order placed, before overhead.` : 'These costs leave no room for ad spend.';
   limitLine = fine ? `I can pay up to ${egp(pay)} in ads for one order.` : '';
 }
-limit.oninput = showLimit;
+limit.oninput = () => { $('#share').checked = false; showLimit(); };
+how.addEventListener('change', showLimit);
 limit.onsubmit = e => e.preventDefault();
 showLimit();
 ready = true;
 layout();
+
+// A separate sample cart, independent of the shirt calculator.
+let arabic = false, added = false;
+function renderOffer() {
+  const sample = $('#sample');
+  sample.lang = arabic ? 'ar' : 'en';
+  sample.dir = arabic ? 'rtl' : 'ltr';
+  $('#lang').textContent = arabic ? 'English' : 'العربية';
+  $('#lang').lang = arabic ? 'en' : 'ar';
+  $('#sample progress').value = added ? 1000 : 750;
+  $('#sample b').textContent = arabic
+    ? (added ? '١٠٠٠ جنيه، الهدية اتضافت للسلة' : 'السلة ٧٥٠ جنيه، فاضل ٢٥٠ جنيه على الهدية')
+    : (added ? '1,000 EGP · Gift added to your cart' : '750 EGP · Add 250 EGP for a gift');
+  $('#item').textContent = arabic
+    ? (added ? 'شيل المنتج' : 'ضيف منتج بـ٢٥٠ جنيه')
+    : (added ? 'Remove item' : 'Add a 250 EGP item');
+}
+$('#lang').onclick = () => { arabic = !arabic; renderOffer(); };
+$('#item').onclick = () => { added = !added; renderOffer(); };
+renderOffer();
 
 /* ---- The first 30 days, for what they need and where they are ---- */
 const choose = $('#choose');
@@ -249,7 +289,13 @@ function showMonth() {
     return item;
   }));
 }
-choose.onchange = showMonth;
+choose.onchange = () => {
+  showMonth();
+  if (page !== SENT) {
+    note.elements.want.value = choose.elements.need.value;
+    note.elements.stage.value = choose.elements.sales.value;
+  }
+};
 choose.onsubmit = e => e.preventDefault();
 showMonth();
 $('#plan-call').onclick = () => { const {need, sales} = Object.fromEntries(new FormData(choose)); openAsk({want: need, stage: sales}); };
@@ -257,14 +303,14 @@ $('#plan-call').onclick = () => { const {need, sales} = Object.fromEntries(new F
 /* ---- The free call: five short pages, then WhatsApp, and a copy in his private Google Sheet ---- */
 // The Google Apps Script that saves a request (consultation/Code.gs, outside this repo). Empty means nothing is saved.
 const LEADS = 'https://script.google.com/macros/s/AKfycbyusbatQ8FgtIt3wv1ymzhrz3leprejYXcqYsI5q1M4mUUX4emqzcZGlDq4bjHuMmKd/exec';
-const PAGES = [
+const groups = [
   ['What do you need?', [
     {name: 'want', label: 'I want to', wrong: 'Choose what you need.', options: {ads: 'Create ads', store: 'Build a store', both: 'Both'}},
     {name: 'stage', label: 'My store now', wrong: 'Choose how your store is doing.', options: {new: 'Not selling yet', some: 'A few orders', daily: 'Orders every day'}}]],
   ['Your business', [
     {name: 'brand', label: 'Brand name', wrong: "Write your brand name. If you don't have one yet, write what you plan to sell.", max: 80, auto: 'organization'},
     {name: 'sells', label: 'What do you sell?', hint: "Kids' clothes, 3 to 10 years", wrong: 'Write what you sell.', max: 120},
-    {name: 'link', label: 'Store link, Instagram or any page', hint: 'yourstore.com or @yourstore', wrong: 'Add a link I can open, like yourstore.com, or an Instagram name like @yourstore.', max: 200},
+    {name: 'link', label: 'Store or Instagram link (optional)', hint: 'yourstore.com or @yourstore', wrong: 'Add a link I can open, like yourstore.com, or an Instagram name like @yourstore.', max: 200},
     {name: 'nolink', free: true, many: true, options: ["I don't have a page yet"]}]],
   ['Your numbers', [
     {name: 'price', label: 'Price of a usual order', wrong: 'Choose the price of a usual order.', options: ['Under 500 EGP', '500 to 1,000 EGP', '1,000 to 2,500 EGP', 'Over 2,500 EGP', 'Not sure yet']},
@@ -280,9 +326,12 @@ const PAGES = [
     {name: 'day', label: 'Best day', type: 'date', wrong: 'Pick a day from today to three weeks from now. If it is late in Egypt, start from tomorrow.'},
     {name: 'time', label: 'Best time, Egypt time', wrong: 'Choose the best time for you.', options: ['12 to 3 pm', '3 to 6 pm', '6 to 9 pm', 'Any time']}]]
 ];
-const SENT = PAGES.length, KEEP = 'v2-request-b';
+const optional = [...groups[2][1], ...groups[3][1]];
+for (const q of optional) q.free = true;
+const PAGES = [groups[0], ['Your product', [...groups[1][1], ...optional]], groups[4]];
+const SENT = PAGES.length, KEEP = 'v2-request-c';
 const ask = $('#ask'), note = $('#note'), wrong = $('#wrong');
-let page = 0, useLimit = false;
+let page = 0, offerLimit = false;
 const newId = () => 'YH-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let request = {id: newId(), saved: '', busy: false, failed: false};
 const isoDay = ahead => { const d = new Date(); d.setDate(d.getDate() + ahead); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
@@ -290,6 +339,8 @@ const digits = text => text.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).re
 const isLink = text => text.split(/\s+/).some(word => /^@[\w.]{2,}$/.test(word) || /^(https?:\/\/)?([\p{L}\p{N}-]+\.)+\p{L}{2,}([/?#:]\S*)?$/iu.test(word));
 PAGES.forEach(([, questions]) => {
   const section = el('section');
+  const details = el('details', '', {className:'extra'});
+  details.append(el('summary', 'Numbers and goals (optional)'));
   for (const q of questions) {
     const holder = el(q.options ? 'fieldset' : 'label');
     if (q.label) holder.append(el(q.options ? 'legend' : 'span', q.label));
@@ -309,8 +360,9 @@ PAGES.forEach(([, questions]) => {
       holder.append(field);
     }
     q.holder = holder;
-    section.append(holder);
+    (optional.includes(q) ? details : section).append(holder);
   }
+  if (details.childElementCount > 1) section.append(details);
   $('#pages').append(section);
 });
 const QUESTIONS = PAGES.flatMap(([, list]) => list);
@@ -321,19 +373,21 @@ const over = {'12 to 3 pm': 14, '3 to 6 pm': 17, '6 to 9 pm': 20, 'Any time': 20
 function fits(q) {
   if (q.free || q.holder.hidden) return true;
   const value = get(q.name);
-  if (q.name === 'link') return Boolean(get('nolink')) || isLink(value);
+  if (q.name === 'link') return !value || isLink(value);
   if (q.name === 'phone') return /^\+?\d{8,15}$/.test(digits(value));
   if (q.name === 'day') { const e = egypt(); return value >= isoDay(0) && value <= isoDay(21) && !(value === [e.year, e.month, e.day].join('-') && +e.hour >= 20); }
   return Boolean(value);
 }
 function collect() {
   const lead = Object.fromEntries(['want', 'stage', 'brand', 'sells', 'link', 'price', 'orders', 'budget', 'platforms', 'problems', 'goal', 'name', 'phone', 'day', 'time', 'website'].map(name => [name, get(name)]));
-  return {...lead, id: request.id, phone: digits(lead.phone), limit: useLimit ? limitLine : '', link: get('nolink') ? 'No page yet' : lead.link, orders: lead.stage === 'new' ? 'None yet' : lead.orders};
+  // The existing receiver requires nonempty fields even for skipped questions.
+  for (const q of optional) if (!lead[q.name]) lead[q.name] = 'Not provided';
+  return {...lead, id: request.id, phone: digits(lead.phone), limit: $('#share').checked ? limitLine : '', link: get('nolink') ? 'No page yet' : lead.link || 'Not provided', orders: lead.stage === 'new' ? 'None yet' : lead.orders};
 }
 // WhatsApp opens whatever happens here. The same request keeps its number, so changed answers update its row.
 async function save() {
-  const copy = JSON.stringify(collect()), mine = request;
-  if (!LEADS || mine.busy || mine.saved === copy) return;
+  const mine = request, copy = mine.submitted;
+  if (!copy || !LEADS || mine.busy || mine.saved === copy) return;
   Object.assign(mine, {busy: true, failed: false});
   showNote();
   try {
@@ -356,7 +410,7 @@ function draft() {
   const lines = [['Name', get('name')], ['My WhatsApp', digits(get('phone'))], ['Brand', get('brand')], ['I sell', get('sells')], ['Store', get('nolink') ? 'No page yet' : get('link')], ['Usual order', get('price')],
     ['Orders a month', get('stage') === 'new' ? '' : get('orders')], ['Ad budget a month', get('budget')], ['I advertise on', get('platforms')], ['Problem', get('problems')], ['I want to reach', get('goal')],
     ['Best time', [day, time && (time === 'Any time' ? 'any time' : time + ' Egypt time')].filter(Boolean).join(', ')], ['Request', LEADS && request.id]];
-  return ['Hi Yosuff, I would like the free 30 minute consultation.', `I want to ${SAID[get('want')]}.`, SAID[get('stage')], useLimit && limitLine, ...lines.filter(([, v]) => v).map(([k, v]) => k + ': ' + v)].filter(Boolean).join('\n');
+  return ['Hi Yosuff, I would like the free 30 minute consultation.', `I want to ${SAID[get('want')]}.`, SAID[get('stage')], $('#share').checked && limitLine, ...lines.filter(([, v]) => v).map(([k, v]) => k + ': ' + v)].filter(Boolean).join('\n');
 }
 function tell(q) {
   $$('#note [aria-invalid]').forEach(f => { f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); });
@@ -383,6 +437,8 @@ function showNote() {
   const saved = request.saved && request.saved === JSON.stringify(collect());
   $('#saved').textContent = page === SENT && saved ? `I also saved your request, number ${request.id}.` : '';
   $('#unsaved').hidden = page !== SENT || saved || !request.failed;
+  $('#consent').hidden = page !== SENT - 1 || !offerLimit || !limitLine;
+  $('#consent span').textContent = 'Share only this estimate with Yosuff: ' + limitLine;
   $('#fine').hidden = page !== SENT - 1 || !LEADS;
   $('#ask-title').textContent = page === SENT ? 'Now press send in WhatsApp' : PAGES[page][0];
   $('#at').textContent = page === SENT ? '' : `${page + 1} of ${SENT}`;
@@ -392,13 +448,18 @@ function showNote() {
   $('#forward').textContent = page === SENT ? 'Open WhatsApp again' : page === SENT - 1 ? 'Send on WhatsApp' : 'Next';
 }
 function keep() {
-  try { sessionStorage.setItem(KEEP, JSON.stringify({page, useLimit, id: request.id, saved: request.saved, fields: [...new FormData(note)]})); } catch {}
+  try { sessionStorage.setItem(KEEP, JSON.stringify({page, submitted: request.submitted, shared: $('#share').checked ? limitLine : '', id: request.id, saved: request.saved, fields: [...new FormData(note)]})); } catch {}
 }
 try {
   const kept = JSON.parse(sessionStorage.getItem(KEEP));
   if (kept) {
-    ({page, useLimit} = kept);
-    if (kept.id) Object.assign(request, {id: kept.id, saved: kept.saved});
+    page = kept.page;
+    if (kept.shared) {
+      limitLine = kept.shared;
+      offerLimit = true;
+      $('#share').checked = true;
+    }
+    if (kept.id) Object.assign(request, {id: kept.id, saved: kept.saved, submitted: kept.submitted});
     for (const [name, value] of kept.fields) for (const f of note.querySelectorAll(`[name="${name}"]`)) { if (f.matches('[type=radio],[type=checkbox]')) f.checked ||= f.value === value; else f.value = value; }
   }
 } catch {}
@@ -417,7 +478,12 @@ function openAsk({want, stage} = {}) {
   turn(page);
 }
 $$('[data-ask]').forEach(b => b.onclick = () => openAsk({want: b.dataset.ask}));
-$('#plan').onclick = () => { useLimit = true; openAsk(); };
+$('#plan').onclick = () => {
+  offerLimit = true;
+  $('#share').checked = false;
+  showLimit();
+  openAsk({want: get('want') || 'both'});
+};
 $('#back').onclick = () => turn(page - 1);
 note.oninput = ({target: {name, value, checked}}) => {
   if (name === 'platforms' && checked) note.querySelectorAll('[name=platforms]').forEach(box => { if ((box.value === 'Nowhere yet') !== (value === 'Nowhere yet')) box.checked = false; });
@@ -434,13 +500,15 @@ note.onsubmit = e => {
   }
   if (page < SENT - 1) return turn(page + 1);
   window.open('https://wa.me/201015119143?text=' + encodeURIComponent(draft()), '_blank', 'noopener,noreferrer');
+  request.submitted = JSON.stringify(collect());
   turn(SENT);
   save();
 };
 $('#again').onclick = save;
 $('#fresh').onclick = () => {
   note.reset();
-  useLimit = false;
+  offerLimit = false;
+  $('.extra').open = false;
   request = {id: newId(), saved: '', busy: false, failed: false};
   turn(0);
 };
@@ -496,6 +564,11 @@ addEventListener('resize', follow);
 follow();
 $$('a[href^="#"]').forEach(a => a.onclick = e => {
   e.preventDefault();
+  if (a.dataset.path) {
+    choose.elements.need.value = a.dataset.path;
+    showMonth();
+    if (page !== SENT) note.elements.want.value = a.dataset.path;
+  }
   $(a.hash).scrollIntoView({behavior: smooth});
   $(a.hash + ' [tabindex="-1"]').focus({preventScroll: true});
 });
