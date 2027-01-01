@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#ads">Skip to work</a>
@@ -26,65 +26,48 @@
   <nav aria-label="Main">
     <a class="logo" href="#top" aria-label="Yosuff Hany home">YH<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0V32M0 16H32M5 5L27 27M5 27L27 5" stroke="currentColor" stroke-width="5"/></svg></a>
     <div id="links"><a href="#ads">Results</a><a href="#sites">Work</a><a href="#cv">Experience</a></div>
+    <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false">☾</button>
     <a href="#contact" class="talk">Let's talk <span>↗</span></a>
     <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
   </nav>
-  <h1 aria-label="Yosuff Hany"><svg aria-hidden="true" viewBox="0 0 1000 200" preserveAspectRatio="none"><text x="-5" y="188" textLength="1010" lengthAdjust="spacingAndGlyphs">YOSUFF HANY</text></svg></h1>
-  <img class="me" src="assets/portrait.webp" fetchpriority="high" alt="Yosuff Hany">
-  <a class="side l" href="#ads"><small>01 / Paid media</small><b>I run ads.</b><p>Meta, TikTok &amp; Google</p><span>See 7 campaigns ↘</span></a>
-  <a class="side r" href="#sites"><small>02 / Development</small><b>I build stores.</b><p>Shopify &amp; custom apps</p><span>Try a demo ↘</span></a>
-  <a class="highlight" href="#ads">10.05× ROAS <span>Before &amp; after ↘</span></a>
-  <div class="base"><span>Egypt &nbsp; / &nbsp; <time id="local"></time></span><a href="#ads">Scroll down ↓</a></div>
+  <h1><span>Yosuff</span> <em>Hany</em></h1>
+  <div class="portrait"><img class="me" src="assets/portrait.webp" fetchpriority="high" alt="Yosuff Hany"></div>
+  <div class="side l"><small>Paid media</small><b>I run ads.</b><p>Meta, TikTok &amp; Google</p></div>
+  <div class="side r"><small>Development</small><b>I build stores.</b><p>Shopify &amp; custom apps</p></div>
+  <div class="journey">
+    <p>What’s your next goal?</p>
+    <div>
+      <a href="#ads" data-goal="fashion">Grow sales <span>↘</span></a>
+      <a href="#ads" data-goal="coffee">Cut ad costs <span>↘</span></a>
+      <a href="#demo">Improve Shopify <span>↘</span></a>
+    </div>
+  </div>
 </header>
 
 <main>
 <section id="ads" class="ads">
   <div class="wrap">
     <small>01 / Paid media · Before &amp; after</small>
-    <div class="switch" role="group" aria-label="Choose a case study">
-      <button aria-pressed="true" aria-controls="scale">Fashion · Meta</button>
-      <button aria-pressed="false" aria-controls="efficiency">Coffee · Google</button>
-    </div>
-    <article class="feature" id="scale">
-      <div>
-        <h2>66% more spend.<br><em>Higher ROAS.</em></h2>
-        <p>Could we reach more buyers without losing efficiency? I put most of the increase behind proven ads and tested new photos, videos and customer-style clips for each collection.</p>
-        <p>For every EGP spent, Meta attributed 10.05 EGP in sales in November, up from 9.86 EGP in October.</p>
-        <button class="proof" data-report="fashion">View November report ↗</button>
+    <h2 class="visually-hidden">Campaign comparisons</h2>
+    <div class="switch" role="group" aria-label="Choose a case study"></div>
+    <article class="feature" id="story" aria-live="polite">
+      <div class="narrative">
+        <h3></h3>
+        <p id="decision"></p>
+        <p id="tradeoff"></p>
+        <button class="proof">View original report ↗</button>
       </div>
       <div class="receipt">
-        <small>Meta Ads · 2026</small>
-        <strong>1,337,868</strong> EGP in November sales attributed to ads
-        <table>
-          <thead><tr><th>Metric</th><th>Oct</th><th>Nov</th></tr></thead>
-          <tbody><tr><th>ROAS</th><td>9.86×</td><td>10.05×</td></tr>
-          <tr><th>Spend index</th><td>100</td><td>166</td></tr></tbody>
-        </table>
-        <p>November spend was 133,130 EGP for 1,397 purchases at 95.30 EGP each.</p>
+        <small id="source"></small>
+        <table aria-label="Performance comparison in EGP"></table>
+        <button id="change" aria-pressed="false">Show % change</button>
+        <p id="caption"></p>
       </div>
     </article>
-    <article class="feature" id="efficiency" hidden>
-      <div>
-        <h2>50% more sales.<br><em>18% less spend.</em></h2>
-        <p>I gave each main product line a separate budget and ran three Performance Max campaigns alongside two Search campaigns.</p>
-        <p>Google attributed 37.31 EGP in sales per EGP spent in December. About a fifth of sales came from a Search campaign that included the brand name.</p>
-        <button class="proof" data-report="coffee">View December report ↗</button>
-      </div>
-      <div class="receipt">
-        <small>Google Ads · 2026</small>
-        <strong>2,947,922</strong> EGP in December sales attributed to ads
-        <table>
-          <thead><tr><th>Metric</th><th>Oct</th><th>Dec</th></tr></thead>
-          <tbody><tr><th>Sales index</th><td>100</td><td>150</td></tr>
-          <tr><th>Spend index</th><td>100</td><td>82</td></tr></tbody>
-        </table>
-        <p>December spend was 79,019 EGP. The comparison spans two months.</p>
-      </div>
-    </article>
-    <p class="basis">Each index starts at 100 in October. The comparisons use my campaign notes. Screenshots show the later period only. Sales are platform estimates before returns and cancellations.</p>
-    <h2 class="all">All seven campaigns</h2>
-    <p class="how">Open a row for the strategy, dates and original report.</p>
-    <div class="columns"><span>Campaign</span><span>Spend (EGP)</span><span>Sales (EGP)</span><span>ROAS</span></div>
+    <div class="next"><a id="consult" target="_blank" rel="noopener" href="https://wa.me/201015119143">Discuss my ads ↗</a><a href="#demo">Try the Shopify demo ↓</a></div>
+    <h2 class="all">All seven cases</h2>
+    <p class="how">Open a case for the strategy and evidence. Cases with one report show only that period. Each case covers the period shown.</p>
+    <div class="columns"><span>Case</span><span>Spend (EGP)</span><span>Value (EGP)</span><span>ROAS</span></div>
     <div id="results"></div>
     <p class="note">ROAS is attributed sales divided by ad spend. Each platform reports its own sales before cancellations and returns. These figures don’t measure profit. I keep client names private.</p>
   </div>
@@ -97,7 +80,7 @@
       <div><h3>Cart gifts in two languages</h3><p>I built a Shopify app so the store owner can set up a bundle, edit the gift offer in Arabic and English, and preview it before launch.</p></div>
       <div class="pics"><img class="desk" src="assets/app.jpg" width="2000" height="1020" loading="lazy" alt="Arabic and English offer settings beside the cart gift preview"></div>
     </article>
-    <article class="tile demo">
+    <article class="tile demo" id="demo">
       <div><h3>Try the gift offer</h3><p>Interactive demo with a sample cart. Change the language or add an item to unlock a gift.</p></div>
       <div class="cart">
         <button id="language" lang="ar">العربية</button>
@@ -112,6 +95,7 @@
       <div class="pics"><img class="desk" src="assets/dashboard.jpg" width="2200" height="1160" loading="lazy" alt="Dashboard with sample stores, each showing ad cost as a share of sales, spend, sales and orders"></div>
     </article>
   </div>
+  <div class="next"><a target="_blank" rel="noopener" href="https://wa.me/201015119143?text=Hi%20Yosuff%2C%20I%27d%20like%20to%20improve%20my%20Shopify%20store.%20My%20link%3A%20">Discuss my store ↗</a><a href="#cv">See my experience ↓</a></div>
 </section>
 
 <section id="cv" class="cv wrap">
@@ -138,6 +122,6 @@
   </div>
 </footer>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close ×</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
