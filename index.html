@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=32">
 <script>
 // The opening plays once per visit, and never for people who ask for less motion.
 (root => {
@@ -56,7 +56,7 @@
     <p class="side r"><b>I build stores</b>on Shopify, in Arabic and English</p>
   </div>
   <div class="journey">
-    <p><b>I help online stores get more orders.</b> What do you need?</p>
+    <p><b>I help online stores get more orders.</b> What do you need? <a href="#site">Or see all my work</a></p>
     <button data-goal="ads">Create ads</button>
     <button data-goal="store">Build a store</button>
     <button data-goal="both">Both</button>
@@ -138,6 +138,23 @@
   <h2 tabindex="-1"></h2>
   <p class="intro"></p>
   <ol></ol>
+  <form class="limit" id="limit">
+    <div>
+      <h3>What can you pay for one order?</h3>
+      <p>These are example numbers. Put yours in. They stay on your device.</p>
+      <div class="fields">
+        <label>Order price, EGP<input name="price" type="number" inputmode="decimal" min="0" step="any" value="900"></label>
+        <label>Product cost, EGP<input name="cost" type="number" inputmode="decimal" min="0" step="any" value="400"></label>
+        <label>Delivery and packing you pay, EGP<input name="ship" type="number" inputmode="decimal" min="0" step="any" value="60"></label>
+        <label>Orders that get delivered, %<input name="done" type="number" inputmode="decimal" min="0" max="100" step="any" value="80"></label>
+      </div>
+    </div>
+    <div class="answer">
+      <div aria-live="polite"><p id="most"></p><p id="least"></p></div>
+      <button type="button" id="keep" aria-pressed="false">Add this to my message</button>
+      <p>Delivery is counted on every order, also the ones that come back. Rent, salaries and fees are not included.</p>
+    </div>
+  </form>
 </section>
 
 <section id="together" class="step">
@@ -181,6 +198,6 @@
   <button id="forward"></button>
 </div>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js?v=29"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

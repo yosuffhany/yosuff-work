@@ -117,7 +117,10 @@ const cases = {
   }
 };
 const format = (n, places = 0) => n.toLocaleString('en-US', {minimumFractionDigits:places, maximumFractionDigits:places});
+let story = 'fashion';
 function showStory(key) {
+  story = key;
+  if (history.state) history.replaceState({...history.state, story}, '');
   const entry = cases[key];
   const index = Object.keys(cases).indexOf(key);
   $('#prev').onclick = () => showStory(Object.keys(cases)[(index + 3) % 4]);
@@ -311,18 +314,86 @@ const STAGES = {
   some: {intro: 'You already have a few orders, so I start from what those people bought.', said: 'I get a few orders.'},
   daily: {intro: 'You sell every day, so your own numbers tell us where to start.', said: 'I get orders every day.'}
 };
+// The first 30 days for each goal and stage.
+const WHEN = ['Week 1', 'Weeks 2 and 3', 'Week 4'];
+const MONTH = {
+  ads: {
+    new: [['Make sure the store can sell', 'I place a test order on a phone and check the tracking. We choose two or three products to start with.'],
+      ['Test small, with different ads', 'A small budget on different photos and videos, to learn which product and which message bring orders.'],
+      ['Keep what sold', 'The budget moves to the ads that brought orders. If nothing sold, we change the offer or the page before spending more.']],
+    some: [['Look at who already buys', 'Your past orders and old ads show the product, price and offer that worked.'],
+      ['Make new ads for that product', 'Several videos and photos for your best seller, each with a different reason to buy.'],
+      ['Raise the budget in steps', 'Only on ads where the cost of an order still leaves you a profit.']],
+    daily: [['Find the wasted money', 'I compare the cost of an order with your profit, product by product and ad by ad.'],
+      ['Move it, and test new ads', 'Ads above your limit stop. New videos run against your best ones.'],
+      ['Grow and watch the profit', 'The budget goes up in steps, and I check the cost of an order every day.']]
+  },
+  store: {
+    new: [['Decide what goes first', 'Products, prices, photos and delivery. I plan the pages around how people buy on a phone.'],
+      ['Build it on Shopify', 'Home, product pages, cart and offers, in Arabic and English.'],
+      ['Test it, then open', 'I place test orders and check the tracking. Then I fix what the first visitors struggle with.']],
+    some: [['Find where people leave', 'I go through your store on a phone, from the product to the last step, and list what stops a buyer.'],
+      ['Fix the product pages', 'Clearer photos, price, delivery and sizes, starting with your best seller.'],
+      ['Add one good offer', 'A bundle or a gift that makes the order bigger. We compare before and after.']],
+    daily: [['Protect what works', 'I write down your numbers today, and work on a copy so your live store keeps selling.'],
+      ['Make each order bigger', 'Bundles, gifts and quicker product pages, built around what people buy together.'],
+      ['Publish and compare', 'The changes go live one at a time, so we know which one helped.']]
+  },
+  both: {
+    new: [['Build the pages that sell', 'Product pages, cart and tracking for your first products, before spending on ads.'],
+      ['Open with a small test', 'A few ads on a small budget, each opening its own product page.'],
+      ['Fix the weaker side', 'If people do not click, I change the ads. If they click and leave, I change the page.']],
+    some: [['See where orders are lost', 'I check your ads and your store together, from the first click to the last step.'],
+      ['Fix the page, renew the ads', 'Your best seller gets a better page and new videos at the same time.'],
+      ['Put more behind it', 'More budget for the ads that sell, and an offer that makes the order bigger.']],
+    daily: [['Set your limit', 'We work out what you can pay for an order, then check every product and ad against it.'],
+      ['Test on both sides', 'New videos against your best ones, and a bundle or gift in the cart.'],
+      ['Grow in steps', 'The budget goes up while the cost of an order stays under your limit.']]
+  }
+};
 const answers = {goal: null, stage: null};
 const pathFor = goal => ['need', 'now', ...(goal !== 'ads' && goal ? ['store', 'results'] : ['results', 'store']), 'plan', 'send', 'site'];
 const caseFor = ({goal, stage}) => stage === 'new' ? 'newstore' : stage === 'some' ? 'jackets' : 'fashion';
 let current = 'need';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// What an order may cost in ads before it loses money. Delivery is paid on every order, sales only on delivered ones.
+let limitLine = '';
+function worked({price, cost, ship, done}) {
+  const most = done / 100 * (price - cost) - ship;
+  return {most, least: price / most};
+}
+function showLimit() {
+  const form = $('#limit');
+  const input = Object.fromEntries(['price', 'cost', 'ship', 'done'].map(name => [name, form.elements[name].valueAsNumber]));
+  const complete = form.checkValidity() && Object.values(input).every(Number.isFinite) && input.price > 0;
+  const {most, least} = worked(input);
+  const fine = complete && most >= 1;
+  const money = fine ? egp(Math.floor(most)) : '';
+  $('#most').replaceChildren(...(fine ? [el('b', money), 'is the most you can pay in ads for one order.'] : []));
+  $('#least').textContent = fine ? 'Your ads need to bring at least ' + (Math.ceil(least * 100) / 100).toFixed(2) + ' EGP in sales for every 1 EGP, just to break even.'
+    : complete ? 'With these numbers an order leaves nothing to pay for ads. The price, the cost or the delivery rate has to change first.'
+    : 'Fill in all four numbers. The delivery rate goes from 0 to 100.';
+  const kept = fine && $('#keep').getAttribute('aria-pressed') === 'true';
+  $('#keep').hidden = !fine;
+  $('#keep').setAttribute('aria-pressed', String(kept));
+  $('#keep').textContent = kept ? 'Added. Remove it' : 'Add this to my message';
+  limitLine = kept ? 'I can pay up to ' + money + ' in ads for one order.' : '';
+  $('#draft').textContent = draft();
+}
+$('#limit').oninput = showLimit;
+$('#limit').onsubmit = event => event.preventDefault();
+$('#keep').onclick = () => {
+  $('#keep').setAttribute('aria-pressed', String($('#keep').getAttribute('aria-pressed') !== 'true'));
+  showLimit();
+};
+
 // The WhatsApp message is written from the answers, so the visitor starts with it done.
 function draft() {
   const store = $('#store-link').value.trim();
   return [
     'Hi Yosuff, I want to ' + (answers.goal ? GOALS[answers.goal].said : 'talk about my store') + '.',
-    answers.stage && STAGES[answers.stage].said, store && 'Store: ' + store, $('#issue').value.trim()
+    answers.stage && STAGES[answers.stage].said, limitLine, store && 'Store: ' + store, $('#issue').value.trim()
   ].filter(Boolean).join('\n');
 }
 
@@ -336,10 +407,13 @@ function render(step, direction = 0) {
   $('#results .intro').textContent = (answers.stage ? 'This one is closest to your answers. ' : '') + 'Drag to see the others.';
   const goal = GOALS[answers.goal] || (step === 'site' ? GOALS.both : GOALS.ads);
   $('#plan h2').textContent = goal.title;
-  $('#plan .intro').textContent = STAGES[answers.stage]?.intro || 'This is where I start with most stores.';
-  $('#plan ol').replaceChildren(...goal.plan.map(([title, text]) => {
+  const month = MONTH[answers.goal]?.[answers.stage];
+  $('#plan .intro').textContent = month ? STAGES[answers.stage].intro + ' These are the first 30 days.' : 'This is where I start with most stores.';
+  $('#plan ol').replaceChildren(...(month || goal.plan).map(([title, text], i) => {
     const item = el('li');
-    item.append(el('h3', title), el('p', text));
+    const head = el('h3', title);
+    if (month) head.append(el('small', WHEN[i]));
+    item.append(head, el('p', text));
     return item;
   }));
   document.querySelectorAll('[data-goal]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.goal === answers.goal)));
@@ -359,6 +433,7 @@ function render(step, direction = 0) {
   $('#forward').hidden = !next || (step === 'now' && !answers.stage);
   if (next) $('#forward').textContent = $('#' + next).dataset.next;
   document.body.dataset.at = step;
+  $('#limit').hidden = answers.goal === 'store' && step !== 'site';
   $('#draft').textContent = draft();
   scrollTo({top: 0, behavior: 'instant'});
   if (!direction) return;
@@ -371,8 +446,8 @@ function render(step, direction = 0) {
 function go(step, from) {
   const path = pathFor(answers.goal);
   const direction = path.indexOf(step) < path.indexOf(current) ? -1 : 1;
-  history.replaceState({...answers, step: current}, '', '#' + current);
-  history.pushState({...answers, step}, '', '#' + step);
+  history.replaceState({...answers, story: history.state?.story || story, step: current}, '', '#' + current);
+  history.pushState({...answers, story, step}, '', '#' + step);
   if (current !== 'need' || calm() || !document.startViewTransition) return render(step, direction);
   // The next step opens as a circle from the button that was pressed.
   const box = from?.getBoundingClientRect() || {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
@@ -385,7 +460,6 @@ function go(step, from) {
 }
 document.querySelectorAll('[data-goal]').forEach(button => button.onclick = () => {
   answers.goal = button.dataset.goal;
-  if (answers.stage) showStory(caseFor(answers));
   go('now', button);
 });
 document.querySelectorAll('[data-stage]').forEach(button => button.onclick = () => {
@@ -395,7 +469,7 @@ document.querySelectorAll('[data-stage]').forEach(button => button.onclick = () 
 });
 $('#forward').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) + 1]);
 $('#back').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
-document.querySelectorAll('.top a, .picked a').forEach(link => link.onclick = event => {
+document.querySelectorAll('.top a, .picked a, .journey a').forEach(link => link.onclick = event => {
   event.preventDefault();
   if (current === 'need' && link.matches('.logo') && !calm()) {
     // On the first screen the logo plays the opening again.
@@ -422,11 +496,12 @@ addEventListener('popstate', event => {
   const path = pathFor(answers.goal);
   const step = event.state?.step || location.hash.slice(1) || 'need';
   const direction = path.indexOf(step) < path.indexOf(current) ? -1 : 1;
-  if (event.state) { answers.goal = event.state.goal; answers.stage = event.state.stage; }
+  if (event.state) { answers.goal = event.state.goal; answers.stage = event.state.stage; showStory(event.state.story || caseFor(answers)); }
   render(step, direction);
 });
 if (history.state) { answers.goal = history.state.goal || null; answers.stage = history.state.stage || null; }
-showStory(caseFor(answers));
+showStory(history.state?.story || caseFor(answers));
+showLimit();
 render(location.hash.slice(1) || 'need');
 
 $('#note').oninput = () => { $('#draft').textContent = draft(); };
@@ -441,34 +516,37 @@ document.querySelectorAll('.drift p').forEach((row, i) => {
   const text = (i ? ['256', '5.5×', '1,397', '−22%'] : ['+71%', '432', '10.05', '1,397']).join('   ') + '   ';
   row.append(el('span', text), el('span', text));
 });
-// The name is split into letters that arrive one after another, starting next to the head.
+// The name and the figures are reels, like a slot machine. Each cell keeps its real character,
+// and a strip of others runs over it until it stops there.
+function spin(cell, pool, wait, time) {
+  cell.querySelector('.strip')?.remove();
+  const rows = Math.round(time / 65);
+  const strip = el('div', '', {className: 'strip'});
+  strip.setAttribute('aria-hidden', 'true');
+  strip.append(el('div', cell.textContent), ...Array.from({length: rows}, () => el('div', pool[Math.floor(Math.random() * pool.length)])));
+  cell.append(strip);
+  cell.classList.add('spinning');
+  const stop = () => { if (strip.isConnected) { strip.remove(); cell.classList.remove('spinning'); } };
+  strip.animate([{transform: `translateY(${-rows * 1.3}em)`}, {transform: 'translateY(.12em)', offset: .88}, {transform: 'none'}],
+    {duration: time, delay: wait, fill: 'backwards', easing: 'cubic-bezier(.3,.55,.35,1)'}).finished.then(stop, stop);
+}
 $('h1').setAttribute('aria-label', 'Yosuff Hany');
-document.querySelectorAll('h1 span').forEach((word, side) => {
-  const letters = [...word.textContent];
-  word.replaceChildren(...letters.map((letter, i) => {
-    const node = el('i', letter);
-    node.style.setProperty('--n', side ? i : letters.length - 1 - i);
-    node.style.setProperty('--from', side ? '-1.1em' : '1.1em');
-    return node;
-  }));
-});
+document.querySelectorAll('h1 span').forEach(word => word.replaceChildren(...[...word.textContent].map(letter => el('i', letter))));
 // The results beside the portrait take turns. Every figure comes from the cases further in.
 // Each one carries its starting point, and opens the case it comes from.
 const SIDES = [
   [['+71%', 'monthly orders, 818 to 1,397', 'fashion'], ['−22%', 'cost per conversion on Google', 'coffee']],
   [['5.5×', 'monthly orders, 78 to 432', 'jackets'], ['256', "orders in a new store's first 8 days", 'newstore']]
 ];
-const roll = (node, [figure, words, key]) => {
+const roll = (node, [figure, words, key], wait = 0, time = 650) => {
   node.dataset.case = key;
-  node.querySelector('b').replaceChildren(...[...figure].map((character, i) => {
-    const part = el('i', character);
-    part.style.setProperty('--n', i);
-    return part;
-  }));
+  const cells = [...figure].map(character => el('i', character));
+  node.querySelector('b').replaceChildren(...cells);
   node.querySelector('span').textContent = words;
   node.classList.remove('roll');
   void node.offsetWidth;
   node.classList.add('roll');
+  if (!calm()) cells.forEach((cell, i) => spin(cell, '0123456789', wait, time + i * 110));
 };
 document.querySelectorAll('.num').forEach(node => node.onclick = () => { 
   showStory(node.dataset.case);
@@ -478,7 +556,13 @@ document.querySelectorAll('.num').forEach(node => node.onclick = () => {
 });
 const numbers = [...document.querySelectorAll('.num')];
 const turn = [0, 0];
-const show = side => roll(numbers[side], SIDES[side][turn[side]]);
+const show = (side, wait, time) => roll(numbers[side], SIDES[side][turn[side]], wait, time);
+// On every load the name stops letter by letter, then the results.
+function spinAll() {
+  document.querySelectorAll('h1 i').forEach((cell, i) => spin(cell, 'YOSUFHANosufhany', 0, 750 + i * 95));
+  show(0, 0, 1400);
+  show(1, 0, 1650);
+}
 if (!calm()) {
   const stage = $('.stage');
   // A line fills under each number and the next result comes when it is full.
@@ -490,14 +574,14 @@ if (!calm()) {
       show(side);
     });
   });
-  if (!document.documentElement.classList.contains('opening')) [0, 1].forEach(show);
+  if (!document.documentElement.classList.contains('opening')) spinAll();
   // Pointing at an answer shows what it means: ads bring up two ad results, a store brings up the store line.
   const look = goal => {
     if (stage.dataset.look === goal) return;
     const before = stage.dataset.look;
     if (goal) stage.dataset.look = goal; else delete stage.dataset.look;
     if (goal === 'ads') { roll(numbers[0], SIDES[0][0]); roll(numbers[1], SIDES[0][1]); }
-    else if (before === 'ads') [0, 1].forEach(show);
+    else if (before === 'ads') [0, 1].forEach(side => show(side));
     document.querySelectorAll('.drift p').forEach(row => row.getAnimations().forEach(motion => motion.updatePlaybackRate(goal === 'both' ? 4 : 1)));
   };
   document.querySelectorAll('.journey button').forEach(button => {
@@ -545,12 +629,14 @@ if (!calm()) {
     root.classList.remove('opening', 'play');
     root.classList.add('opened');
     setTimeout(() => root.classList.remove('opened'), 2500);
-    [0, 1].forEach(show);
+    spinAll();
   };
   addEventListener('pointerdown', finish, {once: true});
   addEventListener('keydown', finish, {once: true});
   addEventListener('popstate', finish, {once: true});
-  await Promise.race([Promise.all([$('.me').decode(), document.fonts.ready]).catch(() => {}), new Promise(ok => setTimeout(ok, 3500))]);
+  // A slow connection goes straight to the page instead of waiting for the show.
+  const ready = await Promise.race([Promise.all([$('.me').decode(), document.fonts.ready]).then(() => true, () => false), new Promise(ok => setTimeout(ok, 1200, false))]);
+  if (!ready) finish();
   if (done) return;
   root.classList.add('play');
   setTimeout(finish, 2100);
