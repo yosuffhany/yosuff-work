@@ -154,7 +154,7 @@ function showStory(key) {
     body.append(...lines);
     table.replaceChildren(el('caption', caption), head, body);
   };
-  const percent = (from, to) => (to > from ? '+' : '−') + Math.abs(Math.round((to/from - 1) * 100)) + '%';
+  const percent = (from, to) => to === from ? '0%' : (to > from ? '+' : '−') + Math.abs(Math.round((to/from - 1) * 100)) + '%';
   const source = (google ? 'Google Ads' : 'Meta Ads') + ', 2026, in EGP';
   const pair = [entry.months[latest-1], entry.months[latest]];
   const lead = google ? [rows[1], rows[0], ...rows.slice(2)] : rows;
@@ -368,22 +368,25 @@ function render(step, direction = 0) {
     $('#' + step).animate([{opacity: 0, transform: 'translateX(' + direction * 48 + 'px)'}, {opacity: 1, transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.75,.25,1)'});
   }
 }
-function go(step) {
+function go(step, from) {
   const path = pathFor(answers.goal);
   const direction = path.indexOf(step) < path.indexOf(current) ? -1 : 1;
   history.replaceState({...answers, step: current}, '', '#' + current);
   history.pushState({...answers, step}, '', '#' + step);
-  if (current === 'need' && !calm()) {
-    const curtain = el('div', '', {className: 'curtain'});
-    document.body.append(curtain);
-    curtain.animate([{clipPath: 'inset(0 0 0 0)'}, {clipPath: 'inset(0 0 100% 0)'}], {duration: 650, easing: 'cubic-bezier(.75,0,.2,1)'}).onfinish = () => curtain.remove();
-  }
-  render(step, direction);
+  if (current !== 'need' || calm() || !document.startViewTransition) return render(step, direction);
+  // The next step opens as a circle from the button that was pressed.
+  const box = from?.getBoundingClientRect() || {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
+  const x = box.left + box.width / 2, y = box.top + box.height / 2;
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(() => render(step, direction)).ready.then(() => {
+    document.documentElement.animate({clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`]},
+      {duration: 650, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)'});
+  }).catch(() => {});
 }
 document.querySelectorAll('[data-goal]').forEach(button => button.onclick = () => {
   answers.goal = button.dataset.goal;
   if (answers.stage) showStory(caseFor(answers));
-  go('now');
+  go('now', button);
 });
 document.querySelectorAll('[data-stage]').forEach(button => button.onclick = () => {
   answers.stage = button.dataset.stage;
@@ -394,7 +397,12 @@ $('#forward').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).ind
 $('#back').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
 document.querySelectorAll('.top a, .picked a').forEach(link => link.onclick = event => {
   event.preventDefault();
-  if (current === 'site' && link.matches('.logo')) scrollTo({top: 0, behavior: calm() ? 'instant' : 'smooth'});
+  if (current === 'need' && link.matches('.logo') && !calm()) {
+    // On the first screen the logo plays the opening again.
+    try { sessionStorage.removeItem('opened'); } catch {}
+    history.replaceState(null, '', location.pathname);
+    location.reload();
+  } else if (current === 'site' && link.matches('.logo')) scrollTo({top: 0, behavior: calm() ? 'instant' : 'smooth'});
   else go(link.hash.slice(1));
 });
 // The full site: every section on one page, with a bar that stays at the top.
@@ -462,21 +470,43 @@ const roll = (node, [figure, words, key]) => {
   void node.offsetWidth;
   node.classList.add('roll');
 };
-document.querySelectorAll('.num').forEach(node => node.onclick = () => { showStory(node.dataset.case); go('results'); });
-const onHero = () => (current === 'need' || current === 'site') && !document.hidden && scrollY < innerHeight && !document.documentElement.classList.contains('opening');
+document.querySelectorAll('.num').forEach(node => node.onclick = () => { 
+  showStory(node.dataset.case);
+  // On the full site, move down the page instead of going back into the steps.
+  if (current === 'site') $('.sitebar a[href="#results"]').click();
+  else go('results', node);
+});
+const numbers = [...document.querySelectorAll('.num')];
+const turn = [0, 0];
+const show = side => roll(numbers[side], SIDES[side][turn[side]]);
 if (!calm()) {
-  const sides = [...document.querySelectorAll('.num')];
-  const turn = [0, 0];
-  let next = 0;
-  setInterval(() => {
-    // Long enough to read, and never while someone is looking at one.
-    if (!onHero() || sides.some(side => side.matches(':hover, :focus-visible'))) return;
-    turn[next] = (turn[next] + 1) % SIDES[next].length;
-    roll(sides[next], SIDES[next][turn[next]]);
-    next = 1 - next;
-  }, 3500);
-  // Portrait, name and numbers sit at different depths and follow the pointer. Without one they sway.
   const stage = $('.stage');
+  // A line fills under each number and the next result comes when it is full.
+  numbers.forEach((node, side) => {
+    node.append(el('i', '', {className: 'hold'}));
+    node.addEventListener('animationend', event => {
+      if (event.animationName !== 'hold') return;
+      turn[side] = (turn[side] + 1) % SIDES[side].length;
+      show(side);
+    });
+  });
+  if (!document.documentElement.classList.contains('opening')) [0, 1].forEach(show);
+  // Pointing at an answer shows what it means: ads bring up two ad results, a store brings up the store line.
+  const look = goal => {
+    if (stage.dataset.look === goal) return;
+    const before = stage.dataset.look;
+    if (goal) stage.dataset.look = goal; else delete stage.dataset.look;
+    if (goal === 'ads') { roll(numbers[0], SIDES[0][0]); roll(numbers[1], SIDES[0][1]); }
+    else if (before === 'ads') [0, 1].forEach(show);
+    document.querySelectorAll('.drift p').forEach(row => row.getAnimations().forEach(motion => motion.updatePlaybackRate(goal === 'both' ? 4 : 1)));
+  };
+  document.querySelectorAll('.journey button').forEach(button => {
+    button.addEventListener('pointerenter', event => event.pointerType === 'mouse' && look(button.dataset.goal));
+    button.addEventListener('pointerleave', () => look());
+    button.addEventListener('focus', () => button.matches(':focus-visible') && look(button.dataset.goal));
+    button.addEventListener('blur', () => look());
+  });
+  // Portrait, name and numbers sit at different depths and follow the pointer. Without one they sway.
   const aim = {x: 0, y: 0}, now = {x: 0, y: 0};
   let moved = -1e9;
   addEventListener('pointermove', event => {
@@ -485,22 +515,27 @@ if (!calm()) {
     aim.x = event.clientX / innerWidth * 2 - 1;
     aim.y = event.clientY / innerHeight * 2 - 1;
   }, {passive: true});
+  let visible = false, running = false;
   const frame = time => {
+    running = visible;
+    if (!running) return;
     requestAnimationFrame(frame);
-    if (!onHero()) return;
     if (time - moved > 2500) { aim.x = Math.sin(time / 1500) * .55; aim.y = Math.cos(time / 1900) * .5; }
     now.x += (aim.x - now.x) * .06;
     now.y += (aim.y - now.y) * .06;
     stage.style.setProperty('--x', now.x.toFixed(3));
     stage.style.setProperty('--y', now.y.toFixed(3));
   };
-  requestAnimationFrame(frame);
+  // Nothing runs while the first screen is out of sight.
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && !running) { running = true; requestAnimationFrame(frame); }
+  }).observe(stage);
 }
 
 /* ---- The opening: results flash behind the portrait, then the name opens around it ---- */
 (async () => {
   const root = document.documentElement;
-  const count = () => document.querySelectorAll('.num').forEach((node, i) => roll(node, SIDES[i][0]));
   if (!root.classList.contains('opening')) return;
   let done = false;
   const finish = () => {
@@ -510,12 +545,13 @@ if (!calm()) {
     root.classList.remove('opening', 'play');
     root.classList.add('opened');
     setTimeout(() => root.classList.remove('opened'), 2500);
-    count();
+    [0, 1].forEach(show);
   };
   addEventListener('pointerdown', finish, {once: true});
   addEventListener('keydown', finish, {once: true});
   addEventListener('popstate', finish, {once: true});
   await Promise.race([Promise.all([$('.me').decode(), document.fonts.ready]).catch(() => {}), new Promise(ok => setTimeout(ok, 3500))]);
+  if (done) return;
   root.classList.add('play');
   setTimeout(finish, 2100);
 })();
