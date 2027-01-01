@@ -342,7 +342,7 @@ body[data-at=site] .sheet{top:calc(var(--top) + var(--nav))}
 body[data-at=site] #send{--mute:var(--ink);--soft:#fff;--fg:var(--ink);color:var(--ink);background:var(--go);box-shadow:0 0 0 100vmax var(--go);clip-path:inset(0 -100vmax)}
 body[data-at=site] #note button{background:var(--ink);color:#fff}
 body[data-at=site] #note button:hover{background:#fff;color:var(--ink)}
-body[data-at=site] #note :is(input,textarea,.chips span){border-color:var(--ink)}
+body[data-at=site] #send :is(input,textarea,.chips span){border-color:var(--ink)}
 @media(max-width:700px){
   body[data-at=site]{--nav:60px}
   body[data-at=site] .hero{height:calc(100svh - 68px - var(--nav))}
@@ -435,28 +435,50 @@ body[data-at=site] .after li:before{background:var(--ink);color:#fff}
 #note h3{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:1.6rem;line-height:1.15;margin-bottom:1.1rem;outline:0}
 #note h3[data-at]:after{content:attr(data-at);font-size:var(--small);font-weight:400;color:var(--mute);white-space:nowrap}
 #note .hint{font-size:1rem;margin:-.5rem 0 1.1rem}
-#note fieldset{border:0;padding:0;margin:0 0 1.3rem;min-width:0}
-#note legend{font-weight:700;padding:0;margin-bottom:.5rem}
+#send fieldset{border:0;padding:0;margin:0 0 1.3rem;min-width:0}
+#send legend{font-weight:700;padding:0;margin-bottom:.5rem}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
-#note .chips label{position:relative;margin:0;font-weight:400}
+#send .chips label{position:relative;margin:0;font-weight:400}
 .chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .chips span{display:flex;align-items:center;min-height:46px;padding:.3rem 1.05rem;border:1.5px solid #8b908d;border-radius:99px;background:var(--soft)}
 .chips label:hover span{border-color:var(--fg)}
-.chips input:checked+span,body[data-at=site] #note .chips input:checked+span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-body[data-at=site] #note .chips input:checked+span{color:#fff}
+.chips input:checked+span,body[data-at=site] #send .chips input:checked+span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+body[data-at=site] #send .chips input:checked+span{color:#fff}
 .chips input:focus-visible+span{outline:3px solid var(--go);outline-offset:3px}
 body[data-at=site] .chips input:focus-visible+span{outline-color:var(--ink)}
 #note input[type=date]{min-height:54px;appearance:none;-webkit-appearance:none}
-#note [aria-invalid]{border-color:#c8102e!important;border-width:2.5px}
-#note .wrong{color:#c8102e;font-size:1rem;font-weight:700;margin:0 0 .8rem}
-#note .wrong:empty,#fine:empty{display:none}
-.dark #note .wrong{color:#ff9a8a}.dark #note [aria-invalid]{border-color:#ff9a8a!important}
-body[data-at=site] #note .wrong{color:var(--ink)}body[data-at=site] #note [aria-invalid]{border-color:var(--ink)!important}
+#send :is(input,textarea)[aria-invalid]{border-color:#c8102e!important;border-width:2.5px}
+#send .wrong{color:#c8102e;font-size:1rem;font-weight:700;margin:-.7rem 0 1.1rem}
+#send .wrong:empty,#fine:empty{display:none}
+.dark #send .wrong{color:#ff9a8a}.dark #send :is(input,textarea)[aria-invalid]{border-color:#ff9a8a!important}
+body[data-at=site] #send .wrong{color:var(--ink)}body[data-at=site] #send :is(input,textarea)[aria-invalid]{border-color:var(--ink)!important}
 .turn{display:flex;gap:.7rem}.turn #turn{flex:1}
 #note .prev,body[data-at=site] #note .prev{background:none;color:inherit;border:1.5px solid currentColor}
 body[data-at=send] #note .prev{display:none}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #note .draft{margin:1.1rem 0 0}
-@media(max-width:1000px){body[data-at=send] .going :is(.ask,.picked){display:none}body[data-at=send] .going h2{font-size:1.25rem;line-height:1.2;letter-spacing:-.02em;color:var(--mute)}}
+@media(max-width:1000px){body[data-at=send] .going .ask{display:none}body[data-at=send] .going h2{font-size:1.25rem;line-height:1.2;letter-spacing:-.02em;color:var(--mute)}}
 @media(max-width:350px){#note h3{font-size:1.4rem}}
 .dark body:not([data-at=site]) #note input[type=date]{color-scheme:dark}
+#change{font:inherit;font-weight:700;padding:.3rem 0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+#answers{margin-top:1rem;padding:1.1rem 1.2rem .1rem;border-radius:18px;background:var(--soft)}
+#answers .chips span{background:var(--bg)}#answers .chips input:checked+span{background:var(--fg)}
+body[data-at=site] #answers .chips span{background:#fff}body[data-at=site] #answers .chips input:checked+span{background:var(--ink)}
+#nolink{margin:-.6rem 0 1.2rem}#send [hidden]{display:none!important}
+#store-link:disabled{opacity:.5}
+#note,#note section{align-content:start}
+
+/* the two questions over the page */
+#edit{width:min(30rem,calc(100vw - 2rem));padding:1.2rem;border-radius:24px;background:var(--bg);color:var(--fg)}
+#edit .chips label{position:relative;margin:0;font-weight:400}
+#edit div{display:block;margin-bottom:0}
+#edit .chips{display:flex;justify-content:flex-start;margin-bottom:1rem}
+#edit #answers{margin:0;padding:0;background:none}
+#edit #answers .chips span{background:var(--soft);color:var(--fg);border-color:var(--mute)}
+#edit #answers .chips input:checked+span{background:var(--fg);color:var(--bg)}
+#edit #edited{width:100%;background:var(--go);color:var(--ink)}
+/* on a phone a card that covers the last one hides the demo while it is in use */
+@media(max-width:700px){.sheet{position:relative;top:auto!important}}
+#edit fieldset{border:0;margin:0;padding:0;min-width:0}
+#edit legend{padding:0;margin-bottom:.6rem;font-weight:700}
+#edit .chips{margin-bottom:1.3rem}

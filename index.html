@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=41">
 <script>
 // The opening plays once per visit, and never for people who ask for less motion.
 (root => {
@@ -180,7 +180,11 @@
         <li>We agree on a time on WhatsApp.</li>
         <li>We talk for 30 minutes. Working with me after that is up to you.</li>
       </ol>
-      <p class="picked" hidden><span></span> <a href="#need">Change</a></p>
+      <p class="picked"><span></span> <button type="button" id="change" aria-expanded="false" aria-controls="answers">Change</button></p>
+      <div id="answers" hidden>
+        <fieldset><legend>What do you need?</legend><div class="chips"><label><input type="radio" name="pick-goal" value="ads"><span>Create ads</span></label><label><input type="radio" name="pick-goal" value="store"><span>Build a store</span></label><label><input type="radio" name="pick-goal" value="both"><span>Both</span></label></div></fieldset>
+        <fieldset><legend>How is your store doing now?</legend><div class="chips"><label><input type="radio" name="pick-stage" value="new"><span>Not selling yet</span></label><label><input type="radio" name="pick-stage" value="some"><span>A few orders</span></label><label><input type="radio" name="pick-stage" value="daily"><span>Orders every day</span></label></div></fieldset>
+      </div>
     </div>
     <form id="note" novalidate>
       <section data-page>
@@ -189,22 +193,23 @@
         <input id="brand" name="brand" maxlength="80" autocomplete="organization" dir="auto" required data-wrong="Write your brand name. If you don't have one yet, write what you plan to sell.">
         <label for="sells">What do you sell?</label>
         <input id="sells" name="sells" maxlength="120" placeholder="Kids' clothes, 3 to 10 years" dir="auto" required data-wrong="Write what you sell.">
-        <label for="store-link">Store link or Instagram (optional)</label>
-        <input id="store-link" name="link" maxlength="200" placeholder="yourstore.com or @yourstore" autocapitalize="off" dir="auto">
+        <label for="store-link">Store link, Instagram or any page</label>
+        <input id="store-link" name="link" maxlength="200" placeholder="yourstore.com or @yourstore" autocapitalize="off" dir="auto" required minlength="3" data-wrong="Add a link I can open, like yourstore.com, or an Instagram name like @yourstore.">
+        <div class="chips" id="nolink"><label><input type="checkbox" name="nolink" value="yes"><span>I don't have a page yet</span></label></div>
       </section>
       <section data-page hidden>
         <h3 tabindex="-1">Your numbers</h3>
-        <p class="hint">A rough answer is enough. Skip anything you're not sure about.</p>
-        <fieldset><legend>Price of a usual order</legend><div class="chips"><label><input type="radio" name="price" value="Under 500 EGP"><span>Under 500 EGP</span></label><label><input type="radio" name="price" value="500 to 1,000 EGP"><span>500 to 1,000 EGP</span></label><label><input type="radio" name="price" value="1,000 to 2,500 EGP"><span>1,000 to 2,500 EGP</span></label><label><input type="radio" name="price" value="Over 2,500 EGP"><span>Over 2,500 EGP</span></label></div></fieldset>
-        <fieldset id="orders"><legend>Orders a month</legend><div class="chips"><label><input type="radio" name="orders" value="Under 50"><span>Under 50</span></label><label><input type="radio" name="orders" value="50 to 300"><span>50 to 300</span></label><label><input type="radio" name="orders" value="300 to 1,000"><span>300 to 1,000</span></label><label><input type="radio" name="orders" value="Over 1,000"><span>Over 1,000</span></label></div></fieldset>
-        <fieldset><legend>Ad budget a month</legend><div class="chips"><label><input type="radio" name="budget" value="Nothing yet"><span>Nothing yet</span></label><label><input type="radio" name="budget" value="Under 20,000 EGP"><span>Under 20,000 EGP</span></label><label><input type="radio" name="budget" value="20,000 to 100,000 EGP"><span>20,000 to 100,000 EGP</span></label><label><input type="radio" name="budget" value="Over 100,000 EGP"><span>Over 100,000 EGP</span></label></div></fieldset>
-        <fieldset><legend>Where do you advertise?</legend><div class="chips"><label><input type="checkbox" name="platforms" value="Meta"><span>Meta</span></label><label><input type="checkbox" name="platforms" value="TikTok"><span>TikTok</span></label><label><input type="checkbox" name="platforms" value="Google"><span>Google</span></label></div></fieldset>
+        <p class="hint">A rough answer is enough.</p>
+        <fieldset data-wrong="Choose the price of a usual order."><legend>Price of a usual order</legend><div class="chips"><label><input type="radio" name="price" value="Under 500 EGP"><span>Under 500 EGP</span></label><label><input type="radio" name="price" value="500 to 1,000 EGP"><span>500 to 1,000 EGP</span></label><label><input type="radio" name="price" value="1,000 to 2,500 EGP"><span>1,000 to 2,500 EGP</span></label><label><input type="radio" name="price" value="Over 2,500 EGP"><span>Over 2,500 EGP</span></label><label><input type="radio" name="price" value="Not sure yet"><span>Not sure yet</span></label></div></fieldset>
+        <fieldset id="orders" data-wrong="Choose how many orders you get a month."><legend>Orders a month</legend><div class="chips"><label><input type="radio" name="orders" value="Under 50"><span>Under 50</span></label><label><input type="radio" name="orders" value="50 to 300"><span>50 to 300</span></label><label><input type="radio" name="orders" value="300 to 1,000"><span>300 to 1,000</span></label><label><input type="radio" name="orders" value="Over 1,000"><span>Over 1,000</span></label></div></fieldset>
+        <fieldset data-wrong="Choose your ad budget."><legend>Ad budget a month</legend><div class="chips"><label><input type="radio" name="budget" value="Nothing yet"><span>Nothing yet</span></label><label><input type="radio" name="budget" value="Under 20,000 EGP"><span>Under 20,000 EGP</span></label><label><input type="radio" name="budget" value="20,000 to 100,000 EGP"><span>20,000 to 100,000 EGP</span></label><label><input type="radio" name="budget" value="Over 100,000 EGP"><span>Over 100,000 EGP</span></label></div></fieldset>
+        <fieldset data-wrong="Choose where you advertise."><legend>Where do you advertise?</legend><div class="chips"><label><input type="checkbox" name="platforms" value="Meta"><span>Meta</span></label><label><input type="checkbox" name="platforms" value="TikTok"><span>TikTok</span></label><label><input type="checkbox" name="platforms" value="Google"><span>Google</span></label><label><input type="checkbox" name="platforms" value="Nowhere yet"><span>Nowhere yet</span></label></div></fieldset>
       </section>
       <section data-page hidden>
         <h3 tabindex="-1">What's the problem?</h3>
-        <fieldset><legend>Pick all that fit</legend><div class="chips"><label><input type="checkbox" name="problems" value="Not enough orders"><span>Not enough orders</span></label><label><input type="checkbox" name="problems" value="Ads cost too much"><span>Ads cost too much</span></label><label><input type="checkbox" name="problems" value="People visit but don't buy"><span>People visit but don't buy</span></label><label><input type="checkbox" name="problems" value="I need a store"><span>I need a store</span></label><label><input type="checkbox" name="problems" value="I want to grow"><span>I want to grow</span></label></div></fieldset>
-        <label for="issue">What do you want to reach? (optional)</label>
-        <textarea id="issue" name="goal" rows="3" maxlength="500" placeholder="10 orders a day without losing money on ads." dir="auto"></textarea>
+        <fieldset data-wrong="Choose at least one problem."><legend>Choose all that fit</legend><div class="chips"><label><input type="checkbox" name="problems" value="Not enough orders"><span>Not enough orders</span></label><label><input type="checkbox" name="problems" value="Ads cost too much"><span>Ads cost too much</span></label><label><input type="checkbox" name="problems" value="People visit but don't buy"><span>People visit but don't buy</span></label><label><input type="checkbox" name="problems" value="I need a store"><span>I need a store</span></label><label><input type="checkbox" name="problems" value="I want to grow"><span>I want to grow</span></label><label><input type="checkbox" name="problems" value="Something else"><span>Something else</span></label></div></fieldset>
+        <label for="issue">What do you want to reach?</label>
+        <textarea id="issue" name="goal" rows="3" maxlength="500" placeholder="10 orders a day without losing money on ads." dir="auto" required data-wrong="Write what you want to reach, even in a few words."></textarea>
       </section>
       <section data-page hidden>
         <h3 tabindex="-1">How do I reach you?</h3>
@@ -212,9 +217,9 @@
         <input id="name" name="name" maxlength="80" autocomplete="name" dir="auto" required data-wrong="Write your name.">
         <label for="phone">WhatsApp number</label>
         <input id="phone" name="phone" type="tel" maxlength="25" autocomplete="tel" placeholder="010 1234 5678" dir="ltr" required data-wrong="Write a WhatsApp number with 8 to 15 digits. Add the country code if it is not Egyptian.">
-        <label for="day">Best day (optional)</label>
-        <input id="day" name="day" type="date" data-wrong="Pick a day from today to three weeks from now.">
-        <fieldset><legend>Best time, Egypt time</legend><div class="chips"><label><input type="radio" name="time" value="12 to 3 pm"><span>12 to 3 pm</span></label><label><input type="radio" name="time" value="3 to 6 pm"><span>3 to 6 pm</span></label><label><input type="radio" name="time" value="6 to 9 pm"><span>6 to 9 pm</span></label></div></fieldset>
+        <label for="day">Best day</label>
+        <input id="day" name="day" type="date" required data-wrong="Pick a day from today to three weeks from now.">
+        <fieldset data-wrong="Choose the best time for you."><legend>Best time, Egypt time</legend><div class="chips"><label><input type="radio" name="time" value="12 to 3 pm"><span>12 to 3 pm</span></label><label><input type="radio" name="time" value="3 to 6 pm"><span>3 to 6 pm</span></label><label><input type="radio" name="time" value="6 to 9 pm"><span>6 to 9 pm</span></label><label><input type="radio" name="time" value="Any time"><span>Any time</span></label></div></fieldset>
       </section>
       <section data-page hidden>
         <h3 tabindex="-1" id="sent"></h3>
@@ -237,7 +242,8 @@
   <div class="track"><span id="count"></span><progress id="progress" aria-label="Your progress"></progress></div>
   <button id="forward"></button>
 </div>
+<dialog id="edit" aria-label="Your answers"><button type="button" id="edited">Done</button></dialog>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js?v=37"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>

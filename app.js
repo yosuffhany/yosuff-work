@@ -310,9 +310,9 @@ const GOALS = {
   }
 };
 const STAGES = {
-  new: {intro: "You're starting fresh, so the first days are for learning which product people want.", said: 'My store is not selling yet.'},
-  some: {intro: 'You already have a few orders, so I start from what those people bought.', said: 'I get a few orders.'},
-  daily: {intro: 'You sell every day, so your own numbers tell us where to start.', said: 'I get orders every day.'}
+  new: {intro: "You're starting fresh, so the first days are for learning which product people want.", said: 'My store is not selling yet.', picked: 'It is not selling yet.'},
+  some: {intro: 'You already have a few orders, so I start from what those people bought.', said: 'I get a few orders.', picked: 'It gets a few orders.'},
+  daily: {intro: 'You sell every day, so your own numbers tell us where to start.', said: 'I get orders every day.', picked: 'It gets orders every day.'}
 };
 // The first 30 days for each goal and stage.
 const WHEN = ['Week 1', 'Weeks 2 and 3', 'Week 4'];
@@ -391,7 +391,7 @@ $('#keep').onclick = () => {
 /* ---- The free consultation: four short pages, then WhatsApp ---- */
 // The address of the Google Apps Script that saves a request (consultation/Code.gs, outside this repo).
 // While it is empty nothing is saved, and the whole request goes in the WhatsApp message.
-const LEADS = '';
+const LEADS = 'https://script.google.com/macros/s/AKfycbyusbatQ8FgtIt3wv1ymzhrz3leprejYXcqYsI5q1M4mUUX4emqzcZGlDq4bjHuMmKd/exec';
 const note = $('#note');
 const pages = [...note.querySelectorAll('[data-page]')];
 const LAST = 3, SENT = 4;
@@ -400,12 +400,39 @@ const isoDay = ahead => { const d = new Date(); d.setDate(d.getDate() + ahead); 
 $('#day').min = isoDay(0);
 $('#day').max = isoDay(21);
 const digits = text => text.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6f0).replace(/[^\d+]/g, '');
+// A web address or an @name. Anything else is nothing he can open.
+const isLink = text => text.split(/\s+/).some(word => /^@[\w.]{2,}$/.test(word) || /^(https?:\/\/)?([\p{L}\p{N}-]+\.)+\p{L}{2,}([/?#:]\S*)?$/iu.test(word));
+const missing = () => !answers.goal || !answers.stage;
+// What they typed survives a reload. It stays in this tab only and goes when the tab closes.
+const KEEP = 'request';
+function remember() {
+  try {
+    const fields = [...note.elements, ...$('#limit').elements].filter(field => field.name && field.name !== 'website')
+      .map(field => [field.name, field.value, field.matches('[type=radio],[type=checkbox]') ? field.checked : null, field.form.id]);
+    sessionStorage.setItem(KEEP, JSON.stringify({id: request.id, page: request.page, saved: request.saved, keep: $('#keep').getAttribute('aria-pressed'), fields}));
+  } catch {}
+}
+function recall() {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(KEEP));
+    if (!kept) return;
+    Object.assign(request, {id: kept.id, page: kept.page, saved: kept.saved});
+    $('#keep').setAttribute('aria-pressed', kept.keep);
+    const all = [...note.elements, ...$('#limit').elements];
+    kept.fields.forEach(([name, value, checked, form]) => all.filter(field => field.name === name && field.form.id === form).forEach(field => {
+      if (checked === null) field.value = value; else if (field.value === value) field.checked = checked;
+    }));
+  } catch {}
+}
+addEventListener('pagehide', remember);
+document.addEventListener('visibilitychange', () => document.hidden && remember());
+const noLink = () => answers.stage === 'new' && note.elements.nolink.checked;
 function collect() {
   const data = new FormData(note);
   const one = name => String(data.get(name) || '').trim();
   return {
     id: request.id, want: answers.goal || '', stage: answers.stage || '', limit: limitLine,
-    brand: one('brand'), sells: one('sells'), link: one('link'), price: one('price'),
+    brand: one('brand'), sells: one('sells'), link: one('link') || (noLink() ? 'No page yet' : ''), price: one('price'),
     orders: answers.stage === 'new' ? 'None yet' : one('orders'), budget: one('budget'),
     platforms: data.getAll('platforms').join(', '), problems: data.getAll('problems').join(', '), goal: one('goal'),
     name: one('name'), phone: digits(one('phone')), day: one('day'), time: one('time'), website: one('website')
@@ -414,7 +441,7 @@ function collect() {
 function draft() {
   const a = collect();
   const day = a.day && new Date(a.day + 'T12:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
-  const when = [day, a.time && a.time + ' Egypt time'].filter(Boolean).join(', ');
+  const when = [day, a.time && (a.time === 'Any time' ? 'any time' : a.time + ' Egypt time')].filter(Boolean).join(', ');
   return [
     'Hi Yosuff, I would like the free 30 minute consultation.',
     a.want && 'I want to ' + GOALS[a.want].said + '.', a.stage && STAGES[a.stage].said, a.limit,
@@ -427,7 +454,9 @@ function showNote() {
   const {page, saved} = request;
   const whatsapp = page >= LAST;
   pages.forEach((section, i) => { section.hidden = i !== page; });
+  $('#nolink').hidden = answers.stage !== 'new';
   $('#orders').hidden = answers.stage === 'new';
+  $('#store-link').disabled = noLink();
   pages.slice(0, SENT).forEach((section, i) => section.querySelector('h3').dataset.at = (i + 1) + ' of ' + SENT);
   $('#sent').textContent = 'Now press send in WhatsApp';
   $('#sent-next').textContent = 'WhatsApp opens with your answers in the message. Press send there, and I reply to agree on the time.' + (saved ? ` I also saved your request, number ${request.id}.` : '');
@@ -441,20 +470,71 @@ function showNote() {
 }
 function turnTo(page) {
   request.page = page;
-  $('#wrong').textContent = '';
+  clearWrong();
   showNote();
   pages[page].querySelector('h3').focus({preventScroll: true});
   const top = note.getBoundingClientRect().top;
   if (top < 0 || top > innerHeight * .6) scrollBy({top: top - (current === 'site' ? 90 : 80), behavior: calm() ? 'instant' : 'smooth'});
 }
-// The first field on this page that needs fixing, if any.
+// The first question on this page that still needs an answer, if any.
 function problem(section) {
   const phone = $('#phone');
+  const link = $('#store-link');
+  link.setCustomValidity(isLink(link.value.trim()) ? '' : 'x');
   phone.setCustomValidity(/^\+?\d{8,15}$/.test(digits(phone.value)) ? '' : 'x');
-  const fields = [...section.querySelectorAll('input,textarea')];
-  fields.forEach(field => { if (field.required) field.value = field.value.trimStart(); field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); });
-  return fields.find(field => !field.checkValidity());
+  return [...section.querySelectorAll('input:not([type=radio],[type=checkbox]),textarea,fieldset')].find(field => {
+    if (field.matches('fieldset')) return !field.hidden && !field.querySelector(':checked');
+    if (field.type !== 'date') field.value = field.value.trim();
+    return !field.disabled && (!field.checkValidity() || (field.minLength > 0 && field.value.length < field.minLength));
+  });
 }
+function clearWrong() {
+  $('#wrong').textContent = '';
+  document.querySelectorAll('#send [aria-invalid]').forEach(field => { field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); });
+}
+// The message goes right under the question it is about.
+function showWrong(field, text = field.dataset.wrong) {
+  clearWrong();
+  field.after($('#wrong'));
+  $('#wrong').textContent = text;
+  field.setAttribute('aria-invalid', 'true');
+  field.setAttribute('aria-describedby', 'wrong');
+  (field.matches('fieldset') ? field.querySelector('input') : field).focus({preventScroll: true});
+  field.scrollIntoView({block: 'center', behavior: calm() ? 'instant' : 'smooth'});
+}
+
+/* The two first answers can change right here, without losing what is already written. */
+function openAnswers(open) {
+  $('#answers').hidden = !open;
+  $('#change').setAttribute('aria-expanded', String(open));
+  $('#change').textContent = open ? 'Done' : 'Change';
+}
+$('#change').onclick = () => openAnswers($('#answers').hidden);
+/* On the full site the same two questions open over the page, so nobody loses their place. */
+const edit = $('#edit');
+let afterEdit = null;
+function askHere(after = null) {
+  afterEdit = after;
+  clearWrong();
+  edit.prepend($('#answers'));
+  openAnswers(true);
+  edit.showModal();
+}
+edit.onclose = () => {
+  $('.picked').after($('#answers'));
+  openAnswers(missing());
+  if (!missing()) afterEdit?.();
+};
+edit.onclick = event => { if (event.target === edit) edit.close(); }; // returning false here would cancel the choice
+$('#edited').onclick = () => edit.close();
+$('#answers').onchange = event => {
+  answers[event.target.name.slice(5)] = event.target.value;
+  history.replaceState({...history.state, ...answers, step: current}, '');
+  showStory(caseFor(answers));
+  clearWrong();
+  render(current, 0, true);
+};
+
 // A copy for the sheet. WhatsApp opens whatever happens here, and the same request is never saved twice.
 async function save() {
   if (!LEADS || request.saved || request.busy) return;
@@ -468,23 +548,31 @@ async function save() {
   showNote();
 }
 note.querySelector('.prev').onclick = () => turnTo(request.page === SENT ? LAST : request.page - 1);
-note.oninput = event => { $('#wrong').textContent = ''; event.target.removeAttribute('aria-invalid'); showNote(); };
+note.oninput = event => {
+  clearWrong();
+  const {name, value, checked} = event.target;
+  // "Nowhere yet" and a platform cannot both be true.
+  if (name === 'platforms' && checked) note.querySelectorAll('[name=platforms]').forEach(box => { if ((box.value === 'Nowhere yet') !== (value === 'Nowhere yet')) box.checked = false; });
+  showNote();
+};
 note.onsubmit = event => {
   event.preventDefault();
-  const wrong = request.page < SENT && problem(pages[request.page]);
-  if (wrong) {
-    $('#wrong').textContent = wrong.dataset.wrong;
-    wrong.setAttribute('aria-invalid', 'true');
-    wrong.setAttribute('aria-describedby', 'wrong');
-    return wrong.focus();
+  if (missing()) {
+    openAnswers(true);
+    return showWrong($('#answers').children[answers.goal ? 1 : 0], 'Answer these two questions first.');
   }
+  const wrong = request.page < SENT && problem(pages[request.page]);
+  if (wrong) return showWrong(wrong);
+  openAnswers(false);
   if (request.page < LAST) return turnTo(request.page + 1);
   window.open('https://wa.me/201015119143?text=' + encodeURIComponent(draft()), '_blank', 'noopener,noreferrer');
   save();
   turnTo(SENT);
 };
 
-function render(step, direction = 0) {
+// Steps someone can land on from a number on the first screen, before answering anything.
+const PEEK = ['results', 'store', 'plan'];
+function render(step, direction = 0, stay = false) {
   const path = pathFor(answers.goal);
   if (step === 'together') step = 'plan';
   if (!path.includes(step)) step = 'need';
@@ -507,8 +595,9 @@ function render(step, direction = 0) {
   document.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stage === answers.stage)));
   $('.redo').textContent = answers.goal ? 'Change my answers' : 'Answer two questions';
   $('.ask').textContent = (answers.stage === 'new' ? 'We plan how to start your store.' : 'We look at your store and your ads together.') + ' You leave with three clear things to do next.';
-  $('.picked').hidden = !answers.goal;
-  $('.picked span').textContent = answers.goal ? goal.picked : '';
+  $('.picked span').textContent = [answers.goal && goal.picked, answers.stage && (answers.goal ? STAGES[answers.stage].picked : STAGES[answers.stage].picked.replace(/^It/, 'Your store'))].filter(Boolean).join(' ') || 'Two questions first.';
+  $('#change').hidden = !answers.goal || !answers.stage;
+  document.querySelectorAll('#answers input').forEach(input => { input.checked = input.value === answers[input.name.slice(5)]; });
   const at = path.indexOf(step);
   const next = path[at + 1];
   const total = path.length - 1; // the first answer already counts as a step
@@ -519,10 +608,13 @@ function render(step, direction = 0) {
   $('#progress').setAttribute('aria-valuetext', $('#count').textContent);
   // The question is answered by its own buttons, and the last screen by the form.
   $('#forward').hidden = !next || (step === 'now' && !answers.stage);
-  if (next) $('#forward').textContent = $('#' + next).dataset.next;
+  if (next) $('#forward').textContent = missing() && PEEK.includes(step) ? 'Answer two questions' : $('#' + next).dataset.next;
   document.body.dataset.at = step;
   $('#limit').hidden = answers.goal === 'store' && step !== 'site';
   showNote();
+  if (stay) return;
+  if (edit.open) edit.close(); // browser Back while the questions are open
+  openAnswers(missing());
   scrollTo({top: 0, behavior: 'instant'});
   if (!direction) return;
   const shown = step === 'site' ? 'need' : step;
@@ -555,10 +647,17 @@ document.querySelectorAll('[data-stage]').forEach(button => button.onclick = () 
   showStory(caseFor(answers));
   go(pathFor(answers.goal)[2]);
 });
-$('#forward').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) + 1]);
-$('#back').onclick = () => current === 'send' && request.page ? note.querySelector('.prev').click() : go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
-document.querySelectorAll('.top a, .picked a, .journey a').forEach(link => link.onclick = event => {
+const forward = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) + 1]);
+$('#forward').onclick = () => missing() && PEEK.includes(current) ? askHere(() => go(current === 'results' ? 'store' : 'plan')) : forward();
+$('#back').onclick = () => current === 'send' && request.page ? note.querySelector('.prev').click() : go(missing() ? 'need' : pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
+document.querySelectorAll('.top a, .journey a').forEach(link => link.onclick = event => {
   event.preventDefault();
+  if (current === 'site' && link.matches('.redo')) return askHere();
+  if (current === 'send' && link.matches('.redo')) {
+    openAnswers(true);
+    $('#answers').scrollIntoView({block: 'center', behavior: calm() ? 'instant' : 'smooth'});
+    return $('#answers :checked, #answers input').focus({preventScroll: true});
+  }
   if (current === 'need' && link.matches('.logo') && !calm()) {
     // On the first screen the logo plays the opening again.
     try { sessionStorage.removeItem('opened'); } catch {}
@@ -589,6 +688,7 @@ addEventListener('popstate', event => {
 });
 if (history.state) { answers.goal = history.state.goal || null; answers.stage = history.state.stage || null; }
 showStory(history.state?.story || caseFor(answers));
+recall();
 showLimit();
 render(location.hash.slice(1) || 'need');
 
