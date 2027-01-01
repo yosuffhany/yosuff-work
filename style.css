@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .logo{font-size:1.6rem;font-weight:700;letter-spacing:-.05em;text-decoration:none;margin-inline-end:auto}
 .talk{background:var(--fg);color:var(--bg)}
 body[data-at=need] #theme{border-color:currentColor}
-body[data-at=send] .talk{display:none}
+body[data-at=send] .talk,.talk.redo{display:none}
 .js .step:not(.on){display:none}
 .step{width:100%;max-width:1600px;margin:auto;padding:1.2rem var(--pad) var(--space)}
 .bar{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(1rem,4vw,3.5rem);padding:.95rem var(--pad);background:var(--ink);color:#fff}
@@ -74,7 +74,7 @@ h1 span:first-child{margin-left:-.02em}h1 span:last-child{margin-right:-.01em}
 .journey button:hover,.journey button:focus-visible{background:var(--go)}
 
 /* results beside the portrait */
-.num{position:absolute;top:43%;font-size:var(--lead);line-height:1.35}
+.num{position:absolute;z-index:3;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer;top:43%;font-size:var(--lead);line-height:1.35}
 .num b{display:block;font-size:min(9.5vw,20svh);line-height:1;letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dark .num b{color:var(--go)}
 .n1{left:var(--pad)}.n2{right:var(--pad);text-align:right}.n2 b{padding-right:.07em}
@@ -85,7 +85,7 @@ body[data-at=need]{isolation:isolate}
 body[data-at=need]:before{content:"";position:fixed;inset:0;z-index:-1;background:var(--stage)}
 .opening body{background:#101111!important}
 .opening body:before{clip-path:inset(100% 0 0 0)}
-.opening :is(.top,h1,.side,.num,.journey){visibility:hidden}
+.opening :is(.top,h1,.side,.num,.journey,.drift){visibility:hidden}
 .opening .me{opacity:0}
 .opening .reel{display:block;position:fixed;inset:0;color:#fff}
 .reel p{position:absolute;inset:0;padding:0 var(--pad);opacity:0;font-size:var(--lead);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding-block:5svh 3.4rem}
@@ -93,24 +93,53 @@ body[data-at=need]:before{content:"";position:fixed;inset:0;z-index:-1;backgroun
 .reel i{position:absolute;left:0;bottom:0;height:8px;width:100%;background:var(--go);transform:scaleX(0);transform-origin:left}
 .opening .me{z-index:1;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
 .reel p{z-index:0}
-.play .me{animation:arrive 2.7s cubic-bezier(.16,.8,.24,1) both}
-.play .reel p{animation:flash .64s both}
-.play .reel p:nth-child(2){animation-delay:.64s}.play .reel p:nth-child(3){animation-delay:1.28s}.play .reel p:nth-child(4){animation-name:stay;animation-delay:1.92s;animation-duration:.78s}
-.play .reel i{animation:load 2.6s linear both}
+.play .me{animation:arrive 2.1s cubic-bezier(.16,.8,.24,1) both}
+.play .reel p{animation:flash .5s both}
+.play .reel p:nth-child(2){animation-delay:.5s}.play .reel p:nth-child(3){animation-delay:1s}.play .reel p:nth-child(4){animation-name:stay;animation-delay:1.5s;animation-duration:.6s}
+.play .reel i{animation:load 2s linear both}
 @keyframes arrive{0%{opacity:0;translate:0 14%}22%{opacity:1}100%{opacity:1;translate:0 0}}
 @keyframes flash{0%{opacity:0;transform:scale(.94)}14%,99%{opacity:1}100%{opacity:0;transform:none}}
 @keyframes stay{0%{opacity:0;transform:scale(.94)}14%,100%{opacity:1;transform:none}}
 @keyframes load{to{transform:none}}
 .opened body:before{animation:flood .75s cubic-bezier(.7,0,.2,1) both}
 @keyframes flood{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
-.opened h1 span:first-child{animation:open-l .9s .25s cubic-bezier(.16,.8,.24,1) both}
-.opened h1 span:last-child{animation:open-r .9s .25s cubic-bezier(.16,.8,.24,1) both}
+.opened h1 i{animation:letter .8s calc(.12s + var(--n)*55ms) cubic-bezier(.2,1.35,.4,1) both}
 .opened :is(.side,.num){animation:appear .5s .55s both}
 .opened .journey{animation:up .6s .3s cubic-bezier(.16,.8,.24,1) both}
-@keyframes open-l{from{translate:38% 0;opacity:0}}
-@keyframes open-r{from{translate:-48% 0;opacity:0}}
+@keyframes letter{from{opacity:0;translate:var(--from) .25em;rotate:12deg;scale:.5}45%{opacity:1}}
 @keyframes appear{from{opacity:0}}
 @keyframes up{from{transform:translateY(100%)}}
+.opened .journey button{animation:pop .55s calc(.6s + var(--n,0)*90ms) cubic-bezier(.2,1.5,.4,1) both}
+.journey button:nth-of-type(2){--n:1}.journey button:nth-of-type(3){--n:2}
+@keyframes pop{from{opacity:0;scale:.6}}
+
+/* always moving: results drift behind, letters and figures react */
+.stage{--x:0;--y:0}
+.drift{position:absolute;inset:0;overflow:clip;display:flex;flex-direction:column;justify-content:space-evenly;color:#14141412;font-weight:700;pointer-events:none;user-select:none}
+.dark .drift{color:#ffffff0d}
+.drift p{display:flex;width:max-content;font-size:min(30svh,34vw);line-height:.95;letter-spacing:-.05em;white-space:pre}
+h1,h1 i,.num b i{font-style:normal}
+h1 i,.num b i{display:inline-block}
+.num>span{display:block}
+h1 span:first-child i:first-child{margin-right:-.065em}
+.curtain{position:fixed;inset:0;z-index:20;background:var(--stage);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .drift p{animation:drift 38s linear infinite}
+  .drift p:last-child{animation-duration:46s;animation-direction:reverse}
+  :root:not(.opening) .me{translate:calc(var(--x)*-16px) calc(6px + var(--y)*6px)}
+  h1{translate:calc(var(--x)*9px) calc(var(--y)*5px)}
+  .num{translate:calc(var(--x)*24px) calc(var(--y)*14px)}
+  h1 i{transition:translate .45s cubic-bezier(.2,1.8,.4,1),rotate .45s cubic-bezier(.2,1.8,.4,1)}
+  h1 i:hover{translate:0 -.09em;rotate:-4deg;transition-duration:.12s}
+  .roll b i{animation:roll .6s calc(var(--n)*50ms) cubic-bezier(.2,1.3,.4,1) both}
+  .roll>span{animation:appear .5s .2s both}
+}
+@media(max-width:1000px) and (prefers-reduced-motion:no-preference){
+  h1{translate:calc(var(--x)*4px) calc(var(--y)*3px)}
+  .num{translate:calc(var(--x)*9px) calc(var(--y)*7px)}
+}
+@keyframes drift{to{transform:translateX(-50%)}}
+@keyframes roll{from{opacity:0;translate:0 .55em;rotate:8deg}}
 
 /* 2. now */
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:var(--space)}
@@ -340,3 +369,19 @@ body[data-at=site] #note :is(input,textarea){border-color:var(--ink)}
   .side{bottom:5%;font-size:1rem;max-width:none}
   .side b{font-size:min(2.6vw,5svh)}
 }
+
+/* first screen: say what I do before asking; numbers open their case */
+.journey p b{display:block;line-height:1.2}
+.journey p{font-size:var(--lead);font-weight:400;letter-spacing:0}
+.journey p b{font-size:var(--sub);letter-spacing:-.02em;text-wrap:balance}
+.num.n2{text-align:right}
+.num>span{max-width:19ch;text-wrap:balance}
+.num.n2>span{margin-left:auto}
+.num:is(:hover,:focus-visible)>span{text-decoration:underline;text-underline-offset:.2em}
+body[data-at=plan] #together{margin-top:calc(var(--space)*2)}
+.draft{border-radius:18px 18px 18px 4px;background:#d9f7d2;color:#14211a;padding:.9rem 1.1rem;margin-bottom:1rem}
+#note .draft p{white-space:pre-line;overflow-wrap:anywhere;color:inherit;font-size:1rem;margin-top:.2rem}
+@media(max-width:1000px){.journey p b{font-size:1.25rem}.journey p{font-size:1rem}}
+body:is([data-at=site],[data-at=send]) .talk.redo{display:inline-flex}
+#theme{flex:none}
+@media(max-width:350px){.talk.redo{padding:0 .8rem;font-size:.9rem}}

@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=26">
 <script>
 // The opening plays once per visit, and never for people who ask for less motion.
 (root => {
@@ -34,12 +34,14 @@
   <a class="logo" href="#need" aria-label="Yosuff Hany, start again">YH</a>
   <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
   <a href="#send" class="talk">Message me</a>
+  <a href="#need" class="talk redo">Change my answers</a>
 </header>
 
 <main>
 <section id="need" class="step hero on">
   <div class="stage">
     <h1 tabindex="-1"><span>Yosuff</span> <span>Hany</span></h1>
+    <div class="drift" aria-hidden="true"><p></p><p></p></div>
     <div class="reel" aria-hidden="true">
       <p><b>+71%</b>more orders in a month</p>
       <p><b>−22%</b>cost per conversion on Google</p>
@@ -47,14 +49,14 @@
       <p><b>5.5×</b>the orders in a month</p>
       <i></i>
     </div>
-    <p class="num n1"><b data-to="71">+71%</b>more orders in a month</p>
-    <p class="num n2"><b data-to="5.5">5.5×</b>the orders in a month</p>
+    <button class="num n1" data-case="fashion"><b>+71%</b><span>monthly orders, 818 to 1,397</span></button>
+    <button class="num n2" data-case="jackets"><b>5.5×</b><span>monthly orders, 78 to 432</span></button>
     <img class="me" src="assets/portrait.webp" width="1122" height="1402" fetchpriority="high" alt="Yosuff Hany smiling, in a black T-shirt">
     <p class="side l"><b>I run ads</b>on Meta, TikTok and Google</p>
     <p class="side r"><b>I build stores</b>on Shopify, in Arabic and English</p>
   </div>
   <div class="journey">
-    <p>What do you need?</p>
+    <p><b>I help online stores get more orders.</b> What do you need?</p>
     <button data-goal="ads">Create ads</button>
     <button data-goal="store">Build a store</button>
     <button data-goal="both">Both</button>
@@ -138,7 +140,7 @@
   <ol></ol>
 </section>
 
-<section id="together" class="step" data-next="How we'd work together">
+<section id="together" class="step">
   <h2 tabindex="-1">Who does what</h2>
   <div class="split">
     <div><h3>I do</h3><ul><li>The ad plan and the budget</li><li>Ad copy, and what to film</li><li>Campaigns and tracking</li><li>Product pages and offers</li><li>A report of what sold</li></ul></div>
@@ -162,9 +164,10 @@
       <label for="store-link">Store link or Instagram (optional)</label>
       <input id="store-link" maxlength="200" placeholder="yourstore.com or @yourstore" dir="auto">
       <label for="issue">What's bothering you most? (optional)</label>
-      <textarea id="issue" rows="3" maxlength="500" placeholder="People add to cart but rarely check out." dir="auto"></textarea>
+      <textarea id="issue" rows="2" maxlength="500" placeholder="People add to cart but rarely check out." dir="auto"></textarea>
+      <div class="draft"><b>Your message</b><p id="draft" dir="auto"></p></div>
       <button>Continue on WhatsApp</button>
-      <p>WhatsApp opens with your message ready. Nothing is sent until you press send.</p>
+      <p>It opens in WhatsApp, and you can change it there. Nothing is sent until you press send.</p>
     </form>
   </div>
   <p class="ways"><a href="https://wa.me/201015119143" target="_blank" rel="noopener">WhatsApp +20 101 511 9143</a><a href="mailto:yosuffyahya05@gmail.com">yosuffyahya05@gmail.com</a></p>
@@ -178,6 +181,6 @@
   <button id="forward"></button>
 </div>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>

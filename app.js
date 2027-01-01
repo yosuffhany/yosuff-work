@@ -312,16 +312,26 @@ const STAGES = {
   daily: {intro: 'You sell every day, so your own numbers tell us where to start.', said: 'I get orders every day.'}
 };
 const answers = {goal: null, stage: null};
-const pathFor = goal => ['need', 'now', 'plan', ...(goal !== 'ads' && goal ? ['store', 'results'] : ['results', 'store']), 'together', 'send', 'site'];
+const pathFor = goal => ['need', 'now', ...(goal !== 'ads' && goal ? ['store', 'results'] : ['results', 'store']), 'plan', 'send', 'site'];
 const caseFor = ({goal, stage}) => stage === 'new' ? 'newstore' : stage === 'some' ? 'jackets' : 'fashion';
 let current = 'need';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The WhatsApp message is written from the answers, so the visitor starts with it done.
+function draft() {
+  const store = $('#store-link').value.trim();
+  return [
+    'Hi Yosuff, I want to ' + (answers.goal ? GOALS[answers.goal].said : 'talk about my store') + '.',
+    answers.stage && STAGES[answers.stage].said, store && 'Store: ' + store, $('#issue').value.trim()
+  ].filter(Boolean).join('\n');
+}
+
 function render(step, direction = 0) {
   const path = pathFor(answers.goal);
+  if (step === 'together') step = 'plan';
   if (!path.includes(step)) step = 'need';
   current = step;
-  document.querySelectorAll('.step').forEach(section => section.classList.toggle('on', step === 'site' ? section.id !== 'now' : section.id === step));
+  document.querySelectorAll('.step').forEach(section => section.classList.toggle('on', step === 'site' ? section.id !== 'now' : section.id === step || (step === 'plan' && section.id === 'together')));
   if (step === 'site' && $('#archive').hidden) $('.library').click();
   $('#results .intro').textContent = (answers.stage ? 'This one is closest to your answers. ' : '') + 'Drag to see the others.';
   const goal = GOALS[answers.goal] || (step === 'site' ? GOALS.both : GOALS.ads);
@@ -334,20 +344,22 @@ function render(step, direction = 0) {
   }));
   document.querySelectorAll('[data-goal]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.goal === answers.goal)));
   document.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stage === answers.stage)));
+  $('.redo').textContent = answers.goal ? 'Change my answers' : 'Answer two questions';
   $('.picked').hidden = !answers.goal;
   $('.picked span').textContent = answers.goal ? goal.picked : '';
   const at = path.indexOf(step);
   const next = path[at + 1];
-  const total = path.length - 2;
+  const total = path.length - 1; // the first answer already counts as a step
   $('.bar').hidden = step === 'need' || step === 'site';
-  $('#count').textContent = 'Step ' + at + ' of ' + total;
+  $('#count').textContent = 'Step ' + (at + 1) + ' of ' + total;
   $('#progress').max = total;
-  $('#progress').value = at;
+  $('#progress').value = at + 1;
   $('#progress').setAttribute('aria-valuetext', $('#count').textContent);
   // The question is answered by its own buttons, and the last screen by the form.
   $('#forward').hidden = !next || (step === 'now' && !answers.stage);
   if (next) $('#forward').textContent = $('#' + next).dataset.next;
   document.body.dataset.at = step;
+  $('#draft').textContent = draft();
   scrollTo({top: 0, behavior: 'instant'});
   if (!direction) return;
   const shown = step === 'site' ? 'need' : step;
@@ -361,6 +373,11 @@ function go(step) {
   const direction = path.indexOf(step) < path.indexOf(current) ? -1 : 1;
   history.replaceState({...answers, step: current}, '', '#' + current);
   history.pushState({...answers, step}, '', '#' + step);
+  if (current === 'need' && !calm()) {
+    const curtain = el('div', '', {className: 'curtain'});
+    document.body.append(curtain);
+    curtain.animate([{clipPath: 'inset(0 0 0 0)'}, {clipPath: 'inset(0 0 100% 0)'}], {duration: 650, easing: 'cubic-bezier(.75,0,.2,1)'}).onfinish = () => curtain.remove();
+  }
   render(step, direction);
 }
 document.querySelectorAll('[data-goal]').forEach(button => button.onclick = () => {
@@ -371,7 +388,7 @@ document.querySelectorAll('[data-goal]').forEach(button => button.onclick = () =
 document.querySelectorAll('[data-stage]').forEach(button => button.onclick = () => {
   answers.stage = button.dataset.stage;
   showStory(caseFor(answers));
-  go('plan');
+  go(pathFor(answers.goal)[2]);
 });
 $('#forward').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) + 1]);
 $('#back').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
@@ -404,29 +421,86 @@ if (history.state) { answers.goal = history.state.goal || null; answers.stage = 
 showStory(caseFor(answers));
 render(location.hash.slice(1) || 'need');
 
+$('#note').oninput = () => { $('#draft').textContent = draft(); };
 $('#note').onsubmit = event => {
   event.preventDefault();
-  const store = $('#store-link').value.trim();
-  const issue = $('#issue').value.trim();
-  const message = [
-    'Hi Yosuff, I want to ' + (answers.goal ? GOALS[answers.goal].said : 'talk about my store') + '.',
-    answers.stage && STAGES[answers.stage].said, store && 'Store: ' + store, issue
-  ].filter(Boolean).join('\n');
-  window.open('https://wa.me/201015119143?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+  window.open('https://wa.me/201015119143?text=' + encodeURIComponent(draft()), '_blank', 'noopener,noreferrer');
 };
+
+/* ---- The first screen in motion ---- */
+// Giant results drift behind everything. Each row holds its text twice so the loop has no seam.
+document.querySelectorAll('.drift p').forEach((row, i) => {
+  const text = (i ? ['256', '5.5×', '1,397', '−22%'] : ['+71%', '432', '10.05', '1,397']).join('   ') + '   ';
+  row.append(el('span', text), el('span', text));
+});
+// The name is split into letters that arrive one after another, starting next to the head.
+$('h1').setAttribute('aria-label', 'Yosuff Hany');
+document.querySelectorAll('h1 span').forEach((word, side) => {
+  const letters = [...word.textContent];
+  word.replaceChildren(...letters.map((letter, i) => {
+    const node = el('i', letter);
+    node.style.setProperty('--n', side ? i : letters.length - 1 - i);
+    node.style.setProperty('--from', side ? '-1.1em' : '1.1em');
+    return node;
+  }));
+});
+// The results beside the portrait take turns. Every figure comes from the cases further in.
+// Each one carries its starting point, and opens the case it comes from.
+const SIDES = [
+  [['+71%', 'monthly orders, 818 to 1,397', 'fashion'], ['−22%', 'cost per conversion on Google', 'coffee']],
+  [['5.5×', 'monthly orders, 78 to 432', 'jackets'], ['256', "orders in a new store's first 8 days", 'newstore']]
+];
+const roll = (node, [figure, words, key]) => {
+  node.dataset.case = key;
+  node.querySelector('b').replaceChildren(...[...figure].map((character, i) => {
+    const part = el('i', character);
+    part.style.setProperty('--n', i);
+    return part;
+  }));
+  node.querySelector('span').textContent = words;
+  node.classList.remove('roll');
+  void node.offsetWidth;
+  node.classList.add('roll');
+};
+document.querySelectorAll('.num').forEach(node => node.onclick = () => { showStory(node.dataset.case); go('results'); });
+const onHero = () => (current === 'need' || current === 'site') && !document.hidden && scrollY < innerHeight && !document.documentElement.classList.contains('opening');
+if (!calm()) {
+  const sides = [...document.querySelectorAll('.num')];
+  const turn = [0, 0];
+  let next = 0;
+  setInterval(() => {
+    // Long enough to read, and never while someone is looking at one.
+    if (!onHero() || sides.some(side => side.matches(':hover, :focus-visible'))) return;
+    turn[next] = (turn[next] + 1) % SIDES[next].length;
+    roll(sides[next], SIDES[next][turn[next]]);
+    next = 1 - next;
+  }, 3500);
+  // Portrait, name and numbers sit at different depths and follow the pointer. Without one they sway.
+  const stage = $('.stage');
+  const aim = {x: 0, y: 0}, now = {x: 0, y: 0};
+  let moved = -1e9;
+  addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return;
+    moved = performance.now();
+    aim.x = event.clientX / innerWidth * 2 - 1;
+    aim.y = event.clientY / innerHeight * 2 - 1;
+  }, {passive: true});
+  const frame = time => {
+    requestAnimationFrame(frame);
+    if (!onHero()) return;
+    if (time - moved > 2500) { aim.x = Math.sin(time / 1500) * .55; aim.y = Math.cos(time / 1900) * .5; }
+    now.x += (aim.x - now.x) * .06;
+    now.y += (aim.y - now.y) * .06;
+    stage.style.setProperty('--x', now.x.toFixed(3));
+    stage.style.setProperty('--y', now.y.toFixed(3));
+  };
+  requestAnimationFrame(frame);
+}
 
 /* ---- The opening: results flash behind the portrait, then the name opens around it ---- */
 (async () => {
   const root = document.documentElement;
-  const count = () => document.querySelectorAll('.num b').forEach(node => {
-    const [before, after] = node.textContent.split(/[\d.]+/), to = +node.dataset.to, places = to % 1 ? 1 : 0, start = performance.now();
-    const tick = now => {
-      const part = Math.min(1, (now - start) / 900);
-      node.textContent = before + (to * (1 - (1 - part) ** 3)).toFixed(places) + after;
-      if (part < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
+  const count = () => document.querySelectorAll('.num').forEach((node, i) => roll(node, SIDES[i][0]));
   if (!root.classList.contains('opening')) return;
   let done = false;
   const finish = () => {
@@ -443,5 +517,5 @@ $('#note').onsubmit = event => {
   addEventListener('popstate', finish, {once: true});
   await Promise.race([Promise.all([$('.me').decode(), document.fonts.ready]).catch(() => {}), new Promise(ok => setTimeout(ok, 3500))]);
   root.classList.add('play');
-  setTimeout(finish, 2700);
+  setTimeout(finish, 2100);
 })();
