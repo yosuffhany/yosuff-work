@@ -48,7 +48,7 @@ RESULTS.sort((a, b) => b.x - a.x).forEach((r, i) => {
   if (r.conversions) words.append(el('p', 'Original screenshot predates the latest report by two attributed conversions.', {className:'from'}));
   const key = r.proof.replace('proof-', '');
   if (['fashion','coffee','jackets','newstore'].includes(key)) {
-    const link = el('a', 'Compare periods ↑', {href:'#ads', className:'compare'});
+    const link = el('a', 'See before and after', {href:'#ads', className:'compare'});
     link.dataset.goal = key;
     words.append(link);
   }
@@ -98,43 +98,42 @@ document.addEventListener('keydown', event => {
 // Periods contain spend, attributed value and the platform's purchase or conversion count.
 const cases = {
   fashion: {
-    label: 'Fashion', title: 'More orders.', accent: 'Less per order.',
-    decision: 'I put more budget behind ads that were already converting and tested new photos, videos and customer-style clips with each collection.',
-    tradeoff: 'From October to November, spend rose 65.9% and cost per purchase fell 2.9%. The gain didn’t last. December spend fell 59.0% and attributed sales fell 75.5%.',
+    label: 'Fashion', title: '71% more orders in a month, each one slightly cheaper',
+    decision: 'I put more money behind the ads that were already selling. For every new collection I tested photos, studio videos and clips that look like customer reviews.',
+    tradeoff: 'From October to November, spend rose 65.9% and cost per purchase fell 2.9%. In December, spend fell 59.0% and attributed sales fell 75.5%.',
     months: [[80242.84,790954.11,818],[133129.84,1337868,1397],[54536.56,327172,350]],
     note: 'The screenshot shows November. Meta attributes purchases to ads using the settings of each ad set.',
-    topic: 'grow sales with Meta ads'
+    more: 'December was lower. See every month', topic: 'grow sales with Meta ads'
   },
   coffee: {
-    label: 'Coffee', title: 'More conversions.', accent: 'Less spend.',
-    decision: 'I split budgets by product line, with three Performance Max and two Search campaigns. A Search campaign that included the brand name contributed about a fifth of December’s value.',
+    label: 'Coffee', title: 'Each conversion cost 22% less',
+    decision: 'I gave each main product line its own budget, across three Performance Max campaigns and two Search campaigns. About a fifth of December sales came from the search campaign that includes the brand name.',
     tradeoff: 'November value rose 66.7% on 9.3% more spend. In December, spend fell 11.3% and value slipped 3.0%, while conversions rose 13.1%.',
     months: [[81491.62,1822331.91,1010.73],[89100.83,3038362.18,1417.25],[79019.09,2948630.92,1603.55]],
     note: 'Google can split credit across clicks. The refreshed December report includes two more conversions and 709 EGP more value than the screenshot.',
-    topic: 'lower my cost per conversion on Google'
+    more: 'See every month', topic: 'lower my cost per conversion on Google'
   },
   jackets: {
-    label: 'Outerwear', title: 'Scaling a winter', accent: 'collection.',
-    decision: 'I gave each product its own campaign, isolated proven videos in separate ad sets and tested customer videos alongside studio footage.',
+    label: 'Outerwear', title: 'From 78 orders to 432 in a month',
+    decision: 'I ran a campaign for each product. I tested customer videos against studio footage and gave the strongest videos their own ad sets.',
     tradeoff: 'November spend grew 307.5% from October and purchase value grew 443.2%. December spend rose another 3.8%, but purchases fell 17.1% and cost per purchase rose to 193.49 EGP.',
     months: [[16382.13,87630,78],[66757.15,476020,432],[69271.05,412970,358]],
-    note: 'The screenshot shows December. The refreshed spend differs from the earlier snapshot by 0.14 EGP.',
-    topic: 'test product campaigns'
+    note: 'The screenshot shows December. The latest spend total is 0.14 EGP above the screenshot.',
+    more: 'December cost more per order. See every month', topic: 'test product campaigns'
   },
   newstore: {
-    label: 'First launch', title: 'From 109 to 147', accent: 'purchases.',
+    label: 'New store', title: '256 orders in the first eight days',
     decision: 'I sent each new product ad straight to its product page and shifted budget as orders came in.',
     tradeoff: 'The second four days brought 38 more purchases on 9.6% more spend. This was a first launch, so there was no previous month of advertising to compare.',
     periods: ['24–27','28–31'], months: [[7515.38,59500,109],[8234.18,84830,147]],
     note: 'Two equal four-day windows in December. The screenshot covers all eight days.',
-    topic: 'launch my first ads'
+    more: 'About these dates', topic: 'launch my first ads'
   }
 };
 const format = (n, places = 0) => n.toLocaleString('en-US', {minimumFractionDigits:places, maximumFractionDigits:places});
 function showStory(key) {
   const entry = cases[key];
   const index = Object.keys(cases).indexOf(key);
-  $('#position').textContent = '0' + (index + 1) + ' / 04';
   $('#prev').onclick = () => showStory(Object.keys(cases)[(index + 3) % 4]);
   $('#next').onclick = () => showStory(Object.keys(cases)[(index + 1) % 4]);
   const strip = $('.switch');
@@ -147,101 +146,68 @@ function showStory(key) {
     card.setAttribute('aria-pressed', String(distance===0));
   });
   const google = key === 'coffee';
-  const latest = google || entry.periods ?  entry.months.length-1 : 1;
-  const labels = entry.periods || ['October','November','December'];
-  const snapshot = $('.snapshot');
-  snapshot.replaceChildren();
-  for (const i of [latest-1, latest]) {
-    const [spend,,count] = entry.months[i];
-    const box = el('div');
-    box.append(el('span', labels[i] + (entry.periods ? ' Dec' : '')),
-      el('strong', google ? format(spend/count,2) : format(count)),
-      el('span',google ? 'EGP / conversion' : 'purchases'));
-    snapshot.append(box);
-  }
-  setNumbers(false);
+  const unit = google ? 'conversion' : 'order';
+  const latest = google || entry.periods ? entry.months.length - 1 : 1;
+  const labels = entry.periods ? entry.periods.map(p => p + ' Dec') : ['October', 'November', 'December'];
+  const rows = [
+    [google ? 'Conversions' : 'Orders', (s,v,n) => n, 0],
+    ['Cost per ' + unit, (s,v,n) => s/n, 2],
+    ['Sales', (s,v) => v, 0],
+    ['Ad spend', s => s, 0],
+    ['Sales per 1 EGP', (s,v) => v/s, 2]
+  ];
+  const line = (name, cells) => {
+    const row = el('tr');
+    row.append(el('th', name, {scope:'row'}), ...cells.map(text => el('td', text)));
+    return row;
+  };
+  const fill = (table, caption, heads, lines) => {
+    const head = el('thead'), top = el('tr'), body = el('tbody');
+    top.append(el('td'), ...heads.map(text => el('th', text, {scope:'col'})));
+    head.append(top);
+    body.append(...lines);
+    table.replaceChildren(el('caption', caption), head, body);
+  };
+  const percent = (from, to) => (to > from ? '+' : '−') + Math.abs(Math.round((to/from - 1) * 100)) + '%';
+  const source = (google ? 'Google Ads' : 'Meta Ads') + ', 2026, in EGP';
+  const pair = [entry.months[latest-1], entry.months[latest]];
+  const lead = google ? [rows[1], rows[0], ...rows.slice(2)] : rows;
+  fill($('.snapshot'), source, [labels[latest-1], labels[latest], 'Change'], lead.map(([name, get, places]) => {
+    const [from, to] = pair.map(period => get(...period));
+    return line(name, [format(from, places), format(to, places), percent(from, to)]);
+  }));
+  $('.months').hidden = Boolean(entry.periods);
+  fill($('.months'), 'Every month', labels.map(name => entry.periods ? name : name.slice(0, 3)), rows.map(([name, get, places]) => line(name, entry.months.map(period => format(get(...period), places)))));
+  setNumbers(false, entry.more);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    $('#story').animate([{opacity:.4,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'});
+    $('#story').animate([{opacity:.4},{opacity:1}], {duration:260, easing:'ease-out'});
   }
-  $('#story h3').replaceChildren(entry.title, el('br'), el('em', entry.accent));
+  $('#story h3').textContent = entry.title;
   $('#decision').textContent = entry.decision;
   $('#tradeoff').textContent = entry.tradeoff;
-  $('#source').textContent = (google ? 'Google Ads' : 'Meta Ads') + ' · ' + (entry.periods ? 'Dec ' : '') + '2026 · EGP';
-  const table = $('#story table');
-  const header = el('tr');
-  header.append(...['Metric', ...(entry.periods || ['Oct','Nov','Dec'])].map(name => el('th',name,{scope:'col'})));
-  const body = el('tbody');
-  const actuals = [];
-  const metrics = [
-    ['Value', (s,v) => format(v)],
-    ['Spend', s => format(s)],
-    [google ? 'Conv.' : 'Purchases', (s,v,n) => format(n,google ? 2 : 0)],
-    [google ? 'Cost / conv.' : 'CPA', (s,v,n) => n ? format(s/n,2) : 'N/A'],
-    ['ROAS', (s,v) => s ? format(v/s,2) + '×' : 'N/A']
-  ];
-  for (const [name, render] of metrics) {
-    const row = el('tr');
-    row.append(el('th', name, {scope:'row'}), ...entry.months.map(period => el('td', render(...period))));
-    actuals.push(row);
-    body.append(row);
-  }
-  const head = el('thead');
-  head.append(header);
-  table.replaceChildren(head,body);
-  const change = $('#change');
-  const saved = actuals.map(row => Array.from(row.cells, cell => cell.textContent));
-  const raw = entry.months.map(([s,v,n]) => [v,s,n,n ? s/n : null,s ? v/s : null]);
-  change.setAttribute('aria-pressed','false');
-  change.textContent = 'Show % change';
-  change.onclick = () => {
-    const relative = change.getAttribute('aria-pressed') !== 'true';
-    change.setAttribute('aria-pressed', String(relative));
-    change.textContent = relative ? 'Show actual figures' : 'Show % change';
-    header.cells[0].textContent = relative ? 'vs prior' : 'Metric';
-    actuals.forEach((row, metric) => {
-      raw.forEach((values, index) => {
-        const cell = row.cells[index+1];
-        const previous = raw[index-1]?.[metric];
-        const delta = previous && values[metric] != null ? (values[metric]/previous-1)*100 : null;
-        cell.textContent = !relative ? saved[metric][index+1] : index === 0 ? 'Base' :
-          delta == null ? 'N/A' : (delta > 0 ? '+' : '') + format(delta,1) + '%';
-      });
-    });
-  };
   $('#caption').textContent = entry.note + (google ? ' Account time (GMT+2).' : ' Cairo time.');
   $('.proof').onclick = () => $('#proof-' + key + ' .shot').click();
-  $('#consult').textContent = 'Discuss ' + (google ? 'my ad costs' : key === 'newstore' ? 'my launch' : 'my sales') + ' ↗';
   $('#consult').onclick = () => { $('#goal').value = key; };
 }
 for (const [key, entry] of Object.entries(cases)) {
   const tab = el('button');
   const [result,context] = {
-    fashion:['+69.1%', 'Sales · Oct → Nov'],
-    coffee:['−21.6%', 'Cost / conv. · Dec'],
-    jackets:['432', 'Purchases · November'],
-    newstore:['256', 'Purchases · First 8 days']
+    fashion:['+71%', 'orders, October to November'],
+    coffee:['−22%', 'cost per conversion on Google'],
+    jackets:['5.5×', 'the orders, in one month'],
+    newstore:['256', 'orders in the first 8 days']
   }[key];
   tab.append(el('span',entry.label),el('strong',result),el('span',context));
-  const visual = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  visual.setAttribute('viewBox','0 0 160 160');
-  visual.setAttribute('aria-hidden','true');
-  for (let i=0;i<19;i++) {
-    const ring = document.createElementNS(visual.namespaceURI,'rect');
-    const radius = {fashion:29, coffee:58, jackets:5, newstore:14}[key];
-    const size = 128-i*4;
-    Object.entries({x:80-size/2,y:80-size/2,width:size,height:size,rx:radius,
-      transform:'rotate(' + (i*({fashion:5,coffee:3,jackets:-4,newstore:8}[key])) + ' 80 80)'}).forEach(([k,v])=>ring.setAttribute(k,v));
-    visual.append(ring);
-  }
-  tab.append(visual);
   tab.dataset.key = key;
   tab.setAttribute('aria-controls','story');
   tab.onclick = () => showStory(key);
   $('.switch').append(tab);
 }
-function setNumbers(open) {
+let moreLabel = '';
+function setNumbers(open, label = moreLabel) {
+  moreLabel = label;
   $('#numbers').setAttribute('aria-expanded',String(open));
-  $('#numbers').textContent = open ? 'Hide numbers ↑' : 'See the numbers ↓';
+  $('#numbers').textContent = open ? 'Show less' : label;
   $('#breakdown').hidden = !open;
 }
 $('#numbers').onclick = () => setNumbers($('#breakdown').hidden);
@@ -259,9 +225,9 @@ const theme = $('#theme');
 function setTheme(dark) {
   document.documentElement.classList.toggle('dark', dark);
   theme.setAttribute('aria-pressed',String(dark));
-  theme.textContent = dark ? '☀' : '☾';
+  theme.textContent = dark ? 'Light' : 'Dark';
 }
-try { setTheme(localStorage.getItem('theme') !== 'light'); } catch { setTheme(true); }
+try { setTheme(localStorage.getItem('theme') === 'dark'); } catch { setTheme(false); }
 theme.onclick = () => {
   const dark = !document.documentElement.classList.contains('dark');
   setTheme(dark);
@@ -276,20 +242,20 @@ function showCart() {
   $('#sample').lang = arabic ? 'ar' : 'en';
   $('#language').textContent = arabic ? 'English' : 'العربية';
   $('#language').lang = arabic ? 'en' : 'ar';
-  $('#total').textContent = arabic ? 'إجمالي السلة ' + amount + ' جنيه' : 'Cart total · ' + egp(amount);
+  $('#total').textContent = arabic ? 'إجمالي السلة ' + amount + ' جنيه' : 'Cart total ' + egp(amount);
   $('progress').value = amount;
   $('#offer').textContent = arabic
-    ? (unlocked ? 'مبروك، ليك هدية مع طلبك!' : 'فاضل ٢٥٠ جنيه على هديتك')
+    ? (unlocked ? 'مبروك، ليك هدية مع طلبك!' : 'فاضل 250 جنيه على هديتك')
     : (unlocked ? 'You earned a gift with your order!' : 'Spend 250 EGP more to unlock a gift.');
   $('#action').textContent = arabic
-    ? (unlocked ? 'جرّب تاني' : 'ضيف منتج بـ٢٥٠ جنيه')
+    ? (unlocked ? 'جرّب تاني' : 'ضيف منتج بـ 250 جنيه')
     : (unlocked ? 'Reset demo' : 'Add a 250 EGP item');
 }
 $('#language').onclick = () => { arabic = !arabic; showCart(); };
 $('#action').onclick = () => { unlocked = !unlocked; showCart(); };
 showCart();
 
-document.querySelectorAll('#shopify, a[href="#demo"], a[href="#sites"]').forEach(link => link.onclick = () => { $('#goal').value = 'store'; });
+document.querySelectorAll('a[href="#sites"]').forEach(link => link.onclick = () => { $('#goal').value = 'store'; });
 $('#note').onsubmit = event => {
   event.preventDefault();
   const goal = $('#goal').value;
@@ -336,21 +302,13 @@ deck.onkeydown = e => {
   deck.querySelector('[aria-pressed=true]').focus({preventScroll:true});
 };
 
-const waves = $('.waves');
-for (let i=0;i<22;i++) {
-  const path = document.createElementNS(waves.namespaceURI,'path');
-  path.setAttribute('d', 'M-40 '+(190+i*9)+' C280 '+(490-i*8)+' 760 '+(670-i*18)+' 1250 '+(120+i*13));
-  waves.append(path);
-}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const hero = $('.hero');
 const projects = [...document.querySelectorAll('.tile')];
-const meter = $('.meter');
 let frame;
 function renderScroll() {
   frame = null;
   const height = innerHeight;
-  meter.style.transform = 'scaleX(' + scrollY / Math.max(1,document.documentElement.scrollHeight-height) + ')';
   const shift = reduced.matches ? 0 : Math.min(scrollY,hero.offsetHeight);
   hero.style.setProperty('--shift',shift+'px');
   for (const [i,project] of projects.entries()) {
@@ -366,7 +324,3 @@ addEventListener('resize',queueRender);
 reduced.addEventListener('change',queueRender);
 new ResizeObserver(queueRender).observe(document.body);
 renderScroll();
-hero.addEventListener('pointermove', e => {
-  if (reduced.matches || e.pointerType !== 'mouse') return;
-  hero.style.setProperty('--drift', (e.clientX/innerWidth-.5)*42+'px');
-});
