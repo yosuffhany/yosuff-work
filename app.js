@@ -379,7 +379,7 @@ function showLimit() {
   $('#keep').setAttribute('aria-pressed', String(kept));
   $('#keep').textContent = kept ? 'Added. Remove it' : 'Add this to my message';
   limitLine = kept ? 'I can pay up to ' + money + ' in ads for one order.' : '';
-  $('#draft').textContent = draft();
+  showNote();
 }
 $('#limit').oninput = showLimit;
 $('#limit').onsubmit = event => event.preventDefault();
@@ -388,14 +388,101 @@ $('#keep').onclick = () => {
   showLimit();
 };
 
-// The WhatsApp message is written from the answers, so the visitor starts with it done.
+/* ---- The free consultation: four short pages, then WhatsApp ---- */
+// The address of the Google Apps Script that saves a request (consultation/Code.gs, outside this repo).
+// While it is empty nothing is saved, and the whole request goes in the WhatsApp message.
+const LEADS = '';
+const note = $('#note');
+const pages = [...note.querySelectorAll('[data-page]')];
+const LAST = 3, SENT = 4;
+const request = {id: 'YH-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''), page: 0, saved: false, busy: false};
+const isoDay = ahead => { const d = new Date(); d.setDate(d.getDate() + ahead); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+$('#day').min = isoDay(0);
+$('#day').max = isoDay(21);
+const digits = text => text.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6f0).replace(/[^\d+]/g, '');
+function collect() {
+  const data = new FormData(note);
+  const one = name => String(data.get(name) || '').trim();
+  return {
+    id: request.id, want: answers.goal || '', stage: answers.stage || '', limit: limitLine,
+    brand: one('brand'), sells: one('sells'), link: one('link'), price: one('price'),
+    orders: answers.stage === 'new' ? 'None yet' : one('orders'), budget: one('budget'),
+    platforms: data.getAll('platforms').join(', '), problems: data.getAll('problems').join(', '), goal: one('goal'),
+    name: one('name'), phone: digits(one('phone')), day: one('day'), time: one('time'), website: one('website')
+  };
+}
 function draft() {
-  const store = $('#store-link').value.trim();
+  const a = collect();
+  const day = a.day && new Date(a.day + 'T12:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+  const when = [day, a.time && a.time + ' Egypt time'].filter(Boolean).join(', ');
   return [
-    'Hi Yosuff, I want to ' + (answers.goal ? GOALS[answers.goal].said : 'talk about my store') + '.',
-    answers.stage && STAGES[answers.stage].said, limitLine, store && 'Store: ' + store, $('#issue').value.trim()
+    'Hi Yosuff, I would like the free 30 minute consultation.',
+    a.want && 'I want to ' + GOALS[a.want].said + '.', a.stage && STAGES[a.stage].said, a.limit,
+    ...[['Name', a.name], ['My WhatsApp', a.phone], ['Brand', a.brand], ['I sell', a.sells], ['Store', a.link], ['Usual order', a.price], ['Orders a month', a.stage !== 'new' && a.orders],
+      ['Ad budget a month', a.budget], ['I advertise on', a.platforms], ['Problem', a.problems], ['I want to reach', a.goal], ['Best time', when], ['Request', LEADS && a.name && a.id]]
+      .filter(([, value]) => value).map(([label, value]) => label + ': ' + value)
   ].filter(Boolean).join('\n');
 }
+function showNote() {
+  const {page, saved} = request;
+  const whatsapp = page >= LAST;
+  pages.forEach((section, i) => { section.hidden = i !== page; });
+  $('#orders').hidden = answers.stage === 'new';
+  pages.slice(0, SENT).forEach((section, i) => section.querySelector('h3').dataset.at = (i + 1) + ' of ' + SENT);
+  $('#sent').textContent = 'Now press send in WhatsApp';
+  $('#sent-next').textContent = 'WhatsApp opens with your answers in the message. Press send there, and I reply to agree on the time.' + (saved ? ` I also saved your request, number ${request.id}.` : '');
+  $('.brief').classList.toggle('going', page > 0);
+  if (current === 'send') $('#forward').hidden = page > 0 && page < SENT; // one thing to press while they answer
+  note.querySelector('.draft').hidden = !whatsapp;
+  if (whatsapp) $('#draft').textContent = draft();
+  note.querySelector('.prev').hidden = page === 0;
+  $('#turn').textContent = page === SENT ? 'Open WhatsApp again' : page === LAST ? 'Send on WhatsApp' : 'Next';
+  $('#fine').textContent = page === LAST ? 'WhatsApp opens with this message, and you can change it there.' + (LEADS ? ' Your answers are also saved in my private sheet, only for this call.' : '') : '';
+}
+function turnTo(page) {
+  request.page = page;
+  $('#wrong').textContent = '';
+  showNote();
+  pages[page].querySelector('h3').focus({preventScroll: true});
+  const top = note.getBoundingClientRect().top;
+  if (top < 0 || top > innerHeight * .6) scrollBy({top: top - (current === 'site' ? 90 : 80), behavior: calm() ? 'instant' : 'smooth'});
+}
+// The first field on this page that needs fixing, if any.
+function problem(section) {
+  const phone = $('#phone');
+  phone.setCustomValidity(/^\+?\d{8,15}$/.test(digits(phone.value)) ? '' : 'x');
+  const fields = [...section.querySelectorAll('input,textarea')];
+  fields.forEach(field => { if (field.required) field.value = field.value.trimStart(); field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); });
+  return fields.find(field => !field.checkValidity());
+}
+// A copy for the sheet. WhatsApp opens whatever happens here, and the same request is never saved twice.
+async function save() {
+  if (!LEADS || request.saved || request.busy) return;
+  request.busy = true;
+  try {
+    // Plain text keeps this a simple request, which is the only kind Apps Script answers.
+    const reply = await fetch(LEADS, {method: 'POST', body: JSON.stringify(collect()), keepalive: true, signal: AbortSignal.timeout(15000)});
+    request.saved = (await reply.json()).ok === true;
+  } catch {}
+  request.busy = false;
+  showNote();
+}
+note.querySelector('.prev').onclick = () => turnTo(request.page === SENT ? LAST : request.page - 1);
+note.oninput = event => { $('#wrong').textContent = ''; event.target.removeAttribute('aria-invalid'); showNote(); };
+note.onsubmit = event => {
+  event.preventDefault();
+  const wrong = request.page < SENT && problem(pages[request.page]);
+  if (wrong) {
+    $('#wrong').textContent = wrong.dataset.wrong;
+    wrong.setAttribute('aria-invalid', 'true');
+    wrong.setAttribute('aria-describedby', 'wrong');
+    return wrong.focus();
+  }
+  if (request.page < LAST) return turnTo(request.page + 1);
+  window.open('https://wa.me/201015119143?text=' + encodeURIComponent(draft()), '_blank', 'noopener,noreferrer');
+  save();
+  turnTo(SENT);
+};
 
 function render(step, direction = 0) {
   const path = pathFor(answers.goal);
@@ -419,6 +506,7 @@ function render(step, direction = 0) {
   document.querySelectorAll('[data-goal]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.goal === answers.goal)));
   document.querySelectorAll('[data-stage]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.stage === answers.stage)));
   $('.redo').textContent = answers.goal ? 'Change my answers' : 'Answer two questions';
+  $('.ask').textContent = (answers.stage === 'new' ? 'We plan how to start your store.' : 'We look at your store and your ads together.') + ' You leave with three clear things to do next.';
   $('.picked').hidden = !answers.goal;
   $('.picked span').textContent = answers.goal ? goal.picked : '';
   const at = path.indexOf(step);
@@ -434,7 +522,7 @@ function render(step, direction = 0) {
   if (next) $('#forward').textContent = $('#' + next).dataset.next;
   document.body.dataset.at = step;
   $('#limit').hidden = answers.goal === 'store' && step !== 'site';
-  $('#draft').textContent = draft();
+  showNote();
   scrollTo({top: 0, behavior: 'instant'});
   if (!direction) return;
   const shown = step === 'site' ? 'need' : step;
@@ -468,7 +556,7 @@ document.querySelectorAll('[data-stage]').forEach(button => button.onclick = () 
   go(pathFor(answers.goal)[2]);
 });
 $('#forward').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) + 1]);
-$('#back').onclick = () => go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
+$('#back').onclick = () => current === 'send' && request.page ? note.querySelector('.prev').click() : go(pathFor(answers.goal)[pathFor(answers.goal).indexOf(current) - 1]);
 document.querySelectorAll('.top a, .picked a, .journey a').forEach(link => link.onclick = event => {
   event.preventDefault();
   if (current === 'need' && link.matches('.logo') && !calm()) {
@@ -504,12 +592,6 @@ showStory(history.state?.story || caseFor(answers));
 showLimit();
 render(location.hash.slice(1) || 'need');
 
-$('#note').oninput = () => { $('#draft').textContent = draft(); };
-$('#note').onsubmit = event => {
-  event.preventDefault();
-  window.open('https://wa.me/201015119143?text=' + encodeURIComponent(draft()), '_blank', 'noopener,noreferrer');
-};
-
 /* ---- The first screen in motion ---- */
 // Giant results drift behind everything. Each row holds its text twice so the loop has no seam.
 document.querySelectorAll('.drift p').forEach((row, i) => {
@@ -518,7 +600,7 @@ document.querySelectorAll('.drift p').forEach((row, i) => {
 });
 // The name and the figures are reels, like a slot machine. Each cell keeps its real character,
 // and a strip of others runs over it until it stops there.
-function spin(cell, pool, wait, time) {
+function spin(cell, pool, time) {
   cell.querySelector('.strip')?.remove();
   const rows = Math.round(time / 65);
   const strip = el('div', '', {className: 'strip'});
@@ -527,8 +609,8 @@ function spin(cell, pool, wait, time) {
   cell.append(strip);
   cell.classList.add('spinning');
   const stop = () => { if (strip.isConnected) { strip.remove(); cell.classList.remove('spinning'); } };
-  strip.animate([{transform: `translateY(${-rows * 1.3}em)`}, {transform: 'translateY(.12em)', offset: .88}, {transform: 'none'}],
-    {duration: time, delay: wait, fill: 'backwards', easing: 'cubic-bezier(.3,.55,.35,1)'}).finished.then(stop, stop);
+  strip.animate([{transform: `translateY(${-rows * 1.3}em)`}, {transform: 'translateY(.04em)', offset: .88}, {transform: 'none'}],
+    {duration: time, easing: 'cubic-bezier(.3,.55,.35,1)'}).finished.then(stop, stop);
 }
 $('h1').setAttribute('aria-label', 'Yosuff Hany');
 document.querySelectorAll('h1 span').forEach(word => word.replaceChildren(...[...word.textContent].map(letter => el('i', letter))));
@@ -538,7 +620,7 @@ const SIDES = [
   [['+71%', 'monthly orders, 818 to 1,397', 'fashion'], ['−22%', 'cost per conversion on Google', 'coffee']],
   [['5.5×', 'monthly orders, 78 to 432', 'jackets'], ['256', "orders in a new store's first 8 days", 'newstore']]
 ];
-const roll = (node, [figure, words, key], wait = 0, time = 650) => {
+const roll = (node, [figure, words, key], time) => {
   node.dataset.case = key;
   const cells = [...figure].map(character => el('i', character));
   node.querySelector('b').replaceChildren(...cells);
@@ -546,7 +628,9 @@ const roll = (node, [figure, words, key], wait = 0, time = 650) => {
   node.classList.remove('roll');
   void node.offsetWidth;
   node.classList.add('roll');
-  if (!calm()) cells.forEach((cell, i) => spin(cell, '0123456789', wait, time + i * 110));
+  if (calm()) return;
+  cells.forEach((cell, i) => time ? spin(cell, '0123456789', time + i * 50)
+    : cell.animate([{opacity: 0, transform: 'translateY(.25em)'}, {opacity: 1, transform: 'none'}], {duration: 320, delay: i * 30, fill: 'backwards', easing: 'ease-out'}));
 };
 document.querySelectorAll('.num').forEach(node => node.onclick = () => { 
   showStory(node.dataset.case);
@@ -556,12 +640,12 @@ document.querySelectorAll('.num').forEach(node => node.onclick = () => {
 });
 const numbers = [...document.querySelectorAll('.num')];
 const turn = [0, 0];
-const show = (side, wait, time) => roll(numbers[side], SIDES[side][turn[side]], wait, time);
+const show = (side, time) => roll(numbers[side], SIDES[side][turn[side]], time);
 // On every load the name stops letter by letter, then the results.
 function spinAll() {
-  document.querySelectorAll('h1 i').forEach((cell, i) => spin(cell, 'YOSUFHANosufhany', 0, 750 + i * 95));
-  show(0, 0, 1400);
-  show(1, 0, 1650);
+  document.querySelectorAll('h1 i').forEach((cell, i) => spin(cell, 'YOSUFHANosufhany', 450 + i * 50));
+  show(0, 850);
+  show(1, 950);
 }
 if (!calm()) {
   const stage = $('.stage');

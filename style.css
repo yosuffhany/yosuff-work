@@ -235,13 +235,13 @@ summary:hover b{text-decoration:underline;text-underline-offset:.25em}
 .facts b{display:block;color:var(--fg);font-size:var(--lead);margin-bottom:.15rem}
 
 /* 7. send */
-.brief h2{font-size:clamp(3.6rem,9vw,8.5rem);line-height:.95;letter-spacing:-.05em}
+.brief h2{font-size:clamp(2.6rem,5.2vw,5.6rem);line-height:.95;letter-spacing:-.05em}
 .brief{display:grid;grid-template-columns:1fr 1fr;gap:1.8rem clamp(2rem,6vw,6rem)}
 .ask{font-size:var(--lead);color:var(--mute);margin-top:.8rem}
 .picked{margin-top:1.2rem}
 #note{display:grid;min-width:0}
 #note label{font-weight:700;margin-bottom:.45rem}
-#note :is(input,textarea){font:inherit;width:100%;min-width:0;background:var(--soft);color:var(--fg);border:1.5px solid #8b908d;border-radius:14px;padding:.85rem 1rem;margin-bottom:1.2rem;resize:vertical}
+#note :is(input:not([type=radio],[type=checkbox]),textarea){font:inherit;width:100%;min-width:0;background:var(--soft);color:var(--fg);border:1.5px solid #8b908d;border-radius:14px;padding:.85rem 1rem;margin-bottom:1.2rem;resize:vertical}
 #note ::placeholder{color:var(--mute)}
 #note button{min-height:58px;font-size:1.15rem}
 #note button:hover{background:var(--fg);color:var(--bg)}
@@ -342,7 +342,7 @@ body[data-at=site] .sheet{top:calc(var(--top) + var(--nav))}
 body[data-at=site] #send{--mute:var(--ink);--soft:#fff;--fg:var(--ink);color:var(--ink);background:var(--go);box-shadow:0 0 0 100vmax var(--go);clip-path:inset(0 -100vmax)}
 body[data-at=site] #note button{background:var(--ink);color:#fff}
 body[data-at=site] #note button:hover{background:#fff;color:var(--ink)}
-body[data-at=site] #note :is(input,textarea){border-color:var(--ink)}
+body[data-at=site] #note :is(input,textarea,.chips span){border-color:var(--ink)}
 @media(max-width:700px){
   body[data-at=site]{--nav:60px}
   body[data-at=site] .hero{height:calc(100svh - 68px - var(--nav))}
@@ -421,3 +421,42 @@ body:is([data-at=site],[data-at=send]) .talk.redo{display:inline-flex}
 .spinning{position:relative;-webkit-text-fill-color:transparent;clip-path:inset(-.1em -.06em -.24em)}
 .num .spinning{clip-path:inset(-.04em -.06em -.06em)}
 .strip{position:absolute;left:-.3em;right:-.3em;top:50%;margin-top:-.65em;text-align:center;line-height:1.3;-webkit-text-fill-color:currentColor;will-change:transform;pointer-events:none}
+
+.after{list-style:none;counter-reset:a;display:grid;gap:.9rem;margin-top:1.5rem;max-width:36rem}
+.after li{counter-increment:a;display:grid;grid-template-columns:2.1rem 1fr;gap:.8rem;line-height:1.45}
+.after li:before{content:counter(a);display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--go);color:var(--ink);font-weight:700}
+body[data-at=site] .after li:before{background:var(--ink);color:#fff}
+@media(max-width:350px){.talk:not(.redo){padding:0 1rem;font-size:.95rem}}
+@media(max-width:1000px){.brief{gap:.7rem}.brief>div{display:contents}.brief .ask,.brief .picked{margin-top:0}#note{margin-top:.8rem}.after{order:2;margin-top:1.4rem}}
+
+/* the consultation form */
+#note section{display:grid;min-width:0}
+#note :is(section,fieldset,.draft,.prev)[hidden]{display:none}
+#note h3{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:1.6rem;line-height:1.15;margin-bottom:1.1rem;outline:0}
+#note h3[data-at]:after{content:attr(data-at);font-size:var(--small);font-weight:400;color:var(--mute);white-space:nowrap}
+#note .hint{font-size:1rem;margin:-.5rem 0 1.1rem}
+#note fieldset{border:0;padding:0;margin:0 0 1.3rem;min-width:0}
+#note legend{font-weight:700;padding:0;margin-bottom:.5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+#note .chips label{position:relative;margin:0;font-weight:400}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips span{display:flex;align-items:center;min-height:46px;padding:.3rem 1.05rem;border:1.5px solid #8b908d;border-radius:99px;background:var(--soft)}
+.chips label:hover span{border-color:var(--fg)}
+.chips input:checked+span,body[data-at=site] #note .chips input:checked+span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+body[data-at=site] #note .chips input:checked+span{color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--go);outline-offset:3px}
+body[data-at=site] .chips input:focus-visible+span{outline-color:var(--ink)}
+#note input[type=date]{min-height:54px;appearance:none;-webkit-appearance:none}
+#note [aria-invalid]{border-color:#c8102e!important;border-width:2.5px}
+#note .wrong{color:#c8102e;font-size:1rem;font-weight:700;margin:0 0 .8rem}
+#note .wrong:empty,#fine:empty{display:none}
+.dark #note .wrong{color:#ff9a8a}.dark #note [aria-invalid]{border-color:#ff9a8a!important}
+body[data-at=site] #note .wrong{color:var(--ink)}body[data-at=site] #note [aria-invalid]{border-color:var(--ink)!important}
+.turn{display:flex;gap:.7rem}.turn #turn{flex:1}
+#note .prev,body[data-at=site] #note .prev{background:none;color:inherit;border:1.5px solid currentColor}
+body[data-at=send] #note .prev{display:none}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#note .draft{margin:1.1rem 0 0}
+@media(max-width:1000px){body[data-at=send] .going :is(.ask,.picked){display:none}body[data-at=send] .going h2{font-size:1.25rem;line-height:1.2;letter-spacing:-.02em;color:var(--mute)}}
+@media(max-width:350px){#note h3{font-size:1.4rem}}
+.dark body:not([data-at=site]) #note input[type=date]{color-scheme:dark}

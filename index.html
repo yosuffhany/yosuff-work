@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M9 8l7 9 7-9M16 17v8' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/plex-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=37">
 <script>
 // The opening plays once per visit, and never for people who ask for less motion.
 (root => {
@@ -33,7 +33,7 @@
 <header class="top">
   <a class="logo" href="#need" aria-label="Yosuff Hany, start again">YH</a>
   <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
-  <a href="#send" class="talk">Message me</a>
+  <a href="#send" class="talk">Free consultation</a>
   <a href="#need" class="talk redo">Change my answers</a>
 </header>
 
@@ -67,7 +67,7 @@
   <a href="#results">Results</a>
   <a href="#store">Stores</a>
   <a href="#plan">How I work</a>
-  <a href="#send" class="cta">Message me</a>
+  <a href="#send" class="cta">Free call</a>
 </nav>
 
 <section id="now" class="step ask-step">
@@ -170,21 +170,61 @@
   </div>
 </section>
 
-<section id="send" class="step" data-next="Let's talk">
+<section id="send" class="step" data-next="Get a free consultation">
   <div class="brief">
     <div>
-      <h2 tabindex="-1">Let's talk</h2>
-      <p class="ask">Tell me about your store. I'll reply with what I'd do first, and why.</p>
+      <h2 tabindex="-1">Free 30 minute consultation</h2>
+      <p class="ask"></p>
+      <ol class="after">
+        <li>You answer a few short questions, so I come prepared.</li>
+        <li>We agree on a time on WhatsApp.</li>
+        <li>We talk for 30 minutes. Working with me after that is up to you.</li>
+      </ol>
       <p class="picked" hidden><span></span> <a href="#need">Change</a></p>
     </div>
-    <form id="note">
-      <label for="store-link">Store link or Instagram (optional)</label>
-      <input id="store-link" maxlength="200" placeholder="yourstore.com or @yourstore" dir="auto">
-      <label for="issue">What's bothering you most? (optional)</label>
-      <textarea id="issue" rows="2" maxlength="500" placeholder="People add to cart but rarely check out." dir="auto"></textarea>
+    <form id="note" novalidate>
+      <section data-page>
+        <h3 tabindex="-1">Your business</h3>
+        <label for="brand">Brand name</label>
+        <input id="brand" name="brand" maxlength="80" autocomplete="organization" dir="auto" required data-wrong="Write your brand name. If you don't have one yet, write what you plan to sell.">
+        <label for="sells">What do you sell?</label>
+        <input id="sells" name="sells" maxlength="120" placeholder="Kids' clothes, 3 to 10 years" dir="auto" required data-wrong="Write what you sell.">
+        <label for="store-link">Store link or Instagram (optional)</label>
+        <input id="store-link" name="link" maxlength="200" placeholder="yourstore.com or @yourstore" autocapitalize="off" dir="auto">
+      </section>
+      <section data-page hidden>
+        <h3 tabindex="-1">Your numbers</h3>
+        <p class="hint">A rough answer is enough. Skip anything you're not sure about.</p>
+        <fieldset><legend>Price of a usual order</legend><div class="chips"><label><input type="radio" name="price" value="Under 500 EGP"><span>Under 500 EGP</span></label><label><input type="radio" name="price" value="500 to 1,000 EGP"><span>500 to 1,000 EGP</span></label><label><input type="radio" name="price" value="1,000 to 2,500 EGP"><span>1,000 to 2,500 EGP</span></label><label><input type="radio" name="price" value="Over 2,500 EGP"><span>Over 2,500 EGP</span></label></div></fieldset>
+        <fieldset id="orders"><legend>Orders a month</legend><div class="chips"><label><input type="radio" name="orders" value="Under 50"><span>Under 50</span></label><label><input type="radio" name="orders" value="50 to 300"><span>50 to 300</span></label><label><input type="radio" name="orders" value="300 to 1,000"><span>300 to 1,000</span></label><label><input type="radio" name="orders" value="Over 1,000"><span>Over 1,000</span></label></div></fieldset>
+        <fieldset><legend>Ad budget a month</legend><div class="chips"><label><input type="radio" name="budget" value="Nothing yet"><span>Nothing yet</span></label><label><input type="radio" name="budget" value="Under 20,000 EGP"><span>Under 20,000 EGP</span></label><label><input type="radio" name="budget" value="20,000 to 100,000 EGP"><span>20,000 to 100,000 EGP</span></label><label><input type="radio" name="budget" value="Over 100,000 EGP"><span>Over 100,000 EGP</span></label></div></fieldset>
+        <fieldset><legend>Where do you advertise?</legend><div class="chips"><label><input type="checkbox" name="platforms" value="Meta"><span>Meta</span></label><label><input type="checkbox" name="platforms" value="TikTok"><span>TikTok</span></label><label><input type="checkbox" name="platforms" value="Google"><span>Google</span></label></div></fieldset>
+      </section>
+      <section data-page hidden>
+        <h3 tabindex="-1">What's the problem?</h3>
+        <fieldset><legend>Pick all that fit</legend><div class="chips"><label><input type="checkbox" name="problems" value="Not enough orders"><span>Not enough orders</span></label><label><input type="checkbox" name="problems" value="Ads cost too much"><span>Ads cost too much</span></label><label><input type="checkbox" name="problems" value="People visit but don't buy"><span>People visit but don't buy</span></label><label><input type="checkbox" name="problems" value="I need a store"><span>I need a store</span></label><label><input type="checkbox" name="problems" value="I want to grow"><span>I want to grow</span></label></div></fieldset>
+        <label for="issue">What do you want to reach? (optional)</label>
+        <textarea id="issue" name="goal" rows="3" maxlength="500" placeholder="10 orders a day without losing money on ads." dir="auto"></textarea>
+      </section>
+      <section data-page hidden>
+        <h3 tabindex="-1">How do I reach you?</h3>
+        <label for="name">Your name</label>
+        <input id="name" name="name" maxlength="80" autocomplete="name" dir="auto" required data-wrong="Write your name.">
+        <label for="phone">WhatsApp number</label>
+        <input id="phone" name="phone" type="tel" maxlength="25" autocomplete="tel" placeholder="010 1234 5678" dir="ltr" required data-wrong="Write a WhatsApp number with 8 to 15 digits. Add the country code if it is not Egyptian.">
+        <label for="day">Best day (optional)</label>
+        <input id="day" name="day" type="date" data-wrong="Pick a day from today to three weeks from now.">
+        <fieldset><legend>Best time, Egypt time</legend><div class="chips"><label><input type="radio" name="time" value="12 to 3 pm"><span>12 to 3 pm</span></label><label><input type="radio" name="time" value="3 to 6 pm"><span>3 to 6 pm</span></label><label><input type="radio" name="time" value="6 to 9 pm"><span>6 to 9 pm</span></label></div></fieldset>
+      </section>
+      <section data-page hidden>
+        <h3 tabindex="-1" id="sent"></h3>
+        <p class="hint" id="sent-next"></p>
+      </section>
+      <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+      <p class="wrong" id="wrong" role="alert"></p>
+      <div class="turn"><button type="button" class="prev">Back</button><button id="turn"></button></div>
+      <p id="fine"></p>
       <div class="draft"><b>Your message</b><p id="draft" dir="auto"></p></div>
-      <button>Continue on WhatsApp</button>
-      <p>It opens in WhatsApp, and you can change it there. Nothing is sent until you press send.</p>
     </form>
   </div>
   <p class="ways"><a href="https://wa.me/201015119143" target="_blank" rel="noopener">WhatsApp +20 101 511 9143</a><a href="mailto:yosuffyahya05@gmail.com">yosuffyahya05@gmail.com</a></p>
@@ -198,6 +238,6 @@
   <button id="forward"></button>
 </div>
 <dialog id="big" aria-label="Screenshot, full size"><div><button id="zoom">Zoom in</button><button id="close">Close</button></div><figure><img alt=""></figure></dialog>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>
